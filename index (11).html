@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>തത്സമയ ലഗ്നം JISHA</title>
+<style>
+  body { margin: 0; padding: 24px 12px; background: #12343b; color: #f2e8cf; font-family: system-ui, sans-serif; text-align: center; }
+  .chakra { display: grid; grid-template: repeat(4, 1fr) / repeat(4, 1fr); gap: 3px; width: min(94vw, 420px); aspect-ratio: 1; margin: auto; background: #e0a526; border: 3px solid #e0a526; }
+  .house { background: #12343b; display: flex; flex-direction: column; justify-content: center; font-size: 3.2vw; min-width: 0; }
+  .house b { font-size: 6vw; }
+  .house.now { background: #e0a526; color: #12343b; font-weight: 700; }
+  #centre { grid-area: 2 / 2 / 4 / 4; background: #0d262b; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  #name { font-size: min(6vw, 1.7rem); }
+  #left { font: 700 min(8vw, 2.2rem) monospace; margin-top: 8px; }
+  @media (min-width: 450px) { .house { font-size: 14px; } .house b { font-size: 26px; } }
+  select { min-width: 12em; font-size: 1.1rem; padding: 6px; }
+  button { font-size: 1.4rem; padding: 14px 48px; margin-top: 24px; border: 0; border-radius: 40px; background: #e0a526; color: #12343b; font-weight: 700; }
+  #timebar { margin-bottom: 12px; }
+  #timebar button { font-size: 1rem; padding: 8px 14px; margin: 4px; }
+  #timebar input { width: auto; font-size: 1rem; padding: 6px; }
+  #blocks, #horaList { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  #blocks section, #horaList section { border: 1px solid #e0a526; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+  #blocks h4, #horaList h4 { margin: 0; padding: 6px 2px; background: #e0a526; color: #12343b; }
+  #blocks section div, #horaList section div { padding: 5px 2px; border-top: 1px solid #e0a52666; }
+  #menu { position: fixed; top: 10px; left: 10px; margin: 0; width: 48px; height: 48px; padding: 0; font-size: 1.5rem; border-radius: 50%; z-index: 3; }
+  body { padding-top: 70px; }
+  nav { position: fixed; top: 64px; left: 10px; z-index: 3; display: flex; flex-direction: column; background: #0d262b; border: 2px solid #e0a526; border-radius: 12px; padding: 8px; }
+  nav[hidden] { display: none; }
+  nav button { font-size: 1.1rem; padding: 12px 20px; margin: 3px; text-align: left; }
+  nav button.on { background: #f2e8cf; }
+  .house span.pl { font-size: min(4vw, 17px); font-weight: 700; }
+  .mid { grid-area: 2 / 2 / 4 / 4; background: #0d262b; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  table { margin: 16px auto; border-collapse: collapse; font-size: .9rem; }
+  td, th { border: 1px solid #e0a526; padding: 5px 7px; }
+  #page13 { background: #0D1117; margin: 0 -6px; padding: 8px 6px; border-radius: 12px; text-align: left; }
+  #page13 h2, #page13 > p { text-align: center; }
+  #page13 section { background: #2A0813; border: 1px solid #D4AF37; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+  #page13 h3 { color: #D4AF37; margin: 0 0 6px; font-size: 1.05rem; }
+  #page13 small { opacity: .65; font-weight: 400; font-size: .75em; }
+  #page13 .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid #D4AF3744; }
+  #page13 .row span { flex: 0 0 42%; }
+  #page13 .row b { flex: 1; text-align: right; overflow-wrap: anywhere; }
+  #page13 label { display: block; margin-top: 8px; }
+  #page13 .form input, #page13 .form select { display: block; box-sizing: border-box; width: 100%; font-size: 1rem; padding: 8px; margin-top: 3px; }
+  nav { max-height: calc(100vh - 90px); overflow-y: scroll; overscroll-behavior: contain; }
+  nav button { flex-shrink: 0; }
+  nav::-webkit-scrollbar { width: 10px; }
+  nav::-webkit-scrollbar-track { background: #12343b; border-radius: 8px; }
+  nav::-webkit-scrollbar-thumb { background: #e0a526; border-radius: 8px; }
+  nav { max-height: calc(100vh - 80px); overflow-y: scroll; overscroll-behavior: contain; }
+  nav button { flex-shrink: 0; }
+  nav::-webkit-scrollbar { width: 8px; }
+  nav::-webkit-scrollbar-thumb { background: #e0a526; border-radius: 4px; }
+  #appName { position: absolute; top: 12px; left: 64px; right: 8px; text-align: center; font-size: 1.15rem; font-weight: 700; color: #f2e8cf; }
+  #appName small { display: block; font-size: .7em; font-weight: 400; opacity: .85; }
+  #appName b { color: #D4AF37; font-weight: 900; letter-spacing: .08em; font-size: 1.2em; }
+  select, input, textarea { max-width: 100%; }
+  label, select { box-sizing: border-box; }
+  #arrows { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 8px; z-index: 3; display: flex; gap: 4px; }
+  #arrows button { width: 40px; height: 48px; margin: 0; padding: 0; border-radius: 12px; font-size: 1.4rem; line-height: 1; }
+  header#appName { right: 96px; left: 62px; font-size: 1rem; }
+  body { padding-bottom: 80px; }
+</style>
+</head>
+<body>
+<div id="lock" style="position:fixed;inset:0;z-index:100;background:#0D1117;color:#f2e8cf;padding:24px;overflow:auto;text-align:center">
+  <h2>തത്സമയ ലഗ്നം <span style="color:#D4AF37">JISHA</span></h2>
+  <p>ആക്ടിവേഷൻ / Activation</p>
+  <p>Device code:<br><b id="devCode" style="font-size:1.5rem;color:#D4AF37;user-select:all"></b></p>
+  <p>Send this code to the seller and paste the key here.</p>
+  <textarea id="keyIn" rows="6" style="width:100%;box-sizing:border-box"></textarea>
+  <p><button id="keyBtn" style="font-size:1.2rem;padding:10px 30px">Activate</button></p>
+  <p id="keyMsg"></p>
+</div>
+<script>
+(() => {
+function power(b, e, m) { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+// turns a device code into a 960-bit number
+function digest(code) {
+  let out = 1n;
+  for (let i = 0; i < 15; i++) {
+    let h = 14695981039346656037n;
+    for (const ch of i + ":" + code + ":" + i) h = BigInt.asUintN(64, (h ^ BigInt(ch.charCodeAt(0))) * 1099511628211n);
+    out = (out << 64n) | h;
+  }
+  return out;
+}
+const clean = s => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const N = BigInt("0xc253e87674f9693e72dd164350780db38e9f46a9ab43ac9dd8362138acdbbbd1c56184c9bac17994758175edd8f7ef0ef86cf18e275d0e905482fd27df57c9f2f1db6e6377cbcc1cc819bd18029ef98af121a35cc94357d1114c86b2ff7d0a52c829465b725cc4b63e58f120f84b89dbc8c654fd562092d8d9babd44d9bfd6a1");
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let code = read("jishaDevice");
+if (!code) {
+  code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+  write("jishaDevice", code);
+}
+const valid = key => /^[0-9a-f]{200,256}$/i.test(key) && power(BigInt("0x" + key), 65537n, N) === digest(code);
+const lock = document.getElementById("lock");
+if (valid(read("jishaKey") || "")) { lock.remove(); return; }
+document.getElementById("devCode").textContent = code;
+document.getElementById("keyBtn").onclick = () => {
+  const key = document.getElementById("keyIn").value.replace(/\s/g, "");
+  if (valid(key)) { write("jishaKey", key); lock.remove(); }
+  else document.getElementById("keyMsg").textContent = "തെറ്റായ കീ / Wrong key";
+};
+})();
+</script>
+  <header id="appName"><div>തത്സമയ ലഗ്നം <b>JISHA</b></div><small>Thalsamaya Lagnam <b>JISHA</b></small></header>
+  <h2 id="pageTitle" style="margin:4px 0 14px;color:#D4AF37;font-size:1.3rem;text-align:center"></h2>
+  <div id="arrows"><button id="pagePrev" aria-label="Previous page">←</button><button id="pageNext" aria-label="Next page">→</button></div>
+  <button id="menu" aria-label="Menu">☰</button>
+  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
+  <div id="page0">
+  <div id="chakra" class="chakra">
+    <div id="centre"><div id="name"></div><div id="left">0:00:00</div></div>
+  </div>
+  <p><label><span id="countryLabel"></span> <select id="country"></select></label></p>
+  <p><label><span id="stateLabel"></span> <select id="state"></select></label></p>
+  <p><label><span id="districtLabel"></span> <select id="district"></select></label></p>
+  <button id="refresh"></button>
+  <button id="btn">Start sound</button>
+  <p id="status">Keep the screen open to hear the beeps.</p>
+  <p><button id="alertBtn" hidden></button></p>
+  <p id="alertMsg"></p>
+  <p><button id="gpsBtn">📍 എന്റെ സ്ഥലം / Use my location</button></p>
+  <p id="gpsMsg"></p>
+  <p><label>സ്ഥലപ്പേര് / Village or town <input id="placeName" placeholder="Annamanada"></label></p>
+  <div id="batteryAsk" hidden style="border:2px solid #e0a526;border-radius:12px;padding:12px">
+    <p>അലർട്ട് മുടങ്ങാതിരിക്കാൻ: <b>Settings → Battery → Unrestricted</b> തിരഞ്ഞെടുക്കുക.<br>
+    So alerts are not stopped, choose <b>Battery → Unrestricted</b>.</p>
+    <p><button id="batteryOpen">സെറ്റിംഗ്സ് തുറക്കുക / Open settings</button> <button id="batteryLater">പിന്നീട് / Later</button></p>
+  </div>
+  </div>
+  <div id="timebar" hidden>
+    <select id="whenSaved"></select><br>
+    <button id="prev">◀</button>
+    <div><select id="chartSaved" style="margin-bottom:6px"></select></div>
+    <input type="datetime-local" id="when">
+    <button id="next">▶</button>
+    <button id="today"></button>
+    <p id="jsTime"></p>
+  </div>
+  <div id="jsam" hidden style="border:2px solid #e0a526;border-radius:12px;padding:8px;margin-bottom:12px;line-height:1.7"></div>
+  <div id="page1" hidden><div class="chakra" id="rasi"></div><table id="table"></table></div>
+  <div id="page3" hidden><div id="liveClock" style="font:700 2.4rem monospace;margin:8px"></div><div id="nazhika" style="border:2px solid #e0a526;border-radius:12px;padding:10px;margin:8px 0"></div><table id="panch"></table></div>
+  <div id="page4" hidden><div id="blocks"></div></div>
+  <div id="page5" hidden><div id="horaNow" style="border:3px solid #e0a526;border-radius:12px;padding:12px;margin-bottom:12px"></div><div id="horaList"></div></div>
+  <div id="page9" hidden><div id="cal"></div></div>
+  <div id="page10" hidden>
+    <p><span id="girlLabel"></span><br><select id="girlSaved"></select><br><input type="datetime-local" id="girl" style="width:auto"></p>
+    <p><span id="boyLabel"></span><br><select id="boySaved"></select><br><input type="datetime-local" id="boy" style="width:auto"></p>
+    <div id="match"></div>
+    <p style="border:3px solid #e0a526;border-radius:12px;padding:12px">അന്തിമ തീരുമാനത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക.<br>Consult a jyotsyan before deciding.</p>
+  </div>
+  <div id="page11" hidden><div id="shuddhi"></div></div>
+  <div id="page12" hidden><div id="divasa"></div></div>
+  <div id="page13" hidden>
+    
+    <section class="form">
+      <select id="gSaved"></select>
+      <label>പേര് <small>Name</small><input id="gName"></label>
+      <label>ലിംഗം <small>Gender</small><select id="gGender"><option value="-">-</option><option value="പുരുഷൻ / Male">പുരുഷൻ / Male</option><option value="സ്ത്രീ / Female">സ്ത്രീ / Female</option><option value="മറ്റുള്ളവ / Other">മറ്റുള്ളവ / Other</option></select></label>
+      <label>ജനനത്തീയതി, സമയം <small>Birth date and time</small><input type="datetime-local" id="gBirth"></label>
+      <label>ജനനസ്ഥലം <small>Place of birth</small><select id="gCountry"></select><select id="gState"></select><select id="gDistrict"></select></label>
+      <label>സ്ഥലപ്പേര് <small>Village or town (printed)</small><input id="gPlaceName"></label>
+      <label>സമയമേഖല <small>Time zone</small><input id="gTz" value="+05:30"></label>
+      <label>അക്ഷാംശം <small>Latitude</small><input id="gLat" type="number" step="0.01"></label>
+      <label>രേഖാംശം <small>Longitude</small><input id="gLon" type="number" step="0.01"></label>
+    </section>
+    <div id="gOut"></div>
+    <p><button id="gSave">സേവ് / Save</button> <button id="gCopy">കോപ്പി / Copy</button> <button id="gShare">ഷെയർ / Share</button></p>
+    <p id="gMsg" style="font-weight:700;color:#7CFC9A"></p>
+  </div>
+  <div id="page14" hidden>
+    <p><select id="jSaved"></select></p>
+    <p><select id="jView"><option value="thala">തലക്കുറി / Thalakkuri</option><option value="bhava">ഭാവസ്ഫുടം / Bhava</option><option value="av">അഷ്ടവർഗ്ഗം / Ashtakavarga</option><option value="shad">ഷഡ്വർഗ്ഗം / Shadvarga</option><option value="gochara">ഗോചരം / Gochara</option><option value="yoga">യോഗം, കർത്തരി / Yoga</option><option value="balam">ഭാവബലം / Bhava balam</option><option value="phalam">ഫലം, പരിഹാരം / Phalam</option><option value="kala">കാലചക്ര ദശ / Kalachakra</option><option value="full">സമ്പൂർണ്ണ ജാതകം / Full report</option><option value="varga">വർഗ്ഗചക്രം / Varga</option></select>
+      <select id="jVarga" hidden><option value="1">D-1</option><option value="2">D-2</option><option value="3">D-3</option><option value="4">D-4</option><option value="7">D-7</option><option value="9">D-9</option><option value="10">D-10</option><option value="12">D-12</option><option value="16">D-16</option><option value="20">D-20</option><option value="24">D-24</option><option value="27">D-27</option><option value="30">D-30</option><option value="40">D-40</option><option value="45">D-45</option><option value="60">D-60</option></select></p>
+    <div id="jOut"></div>
+    <canvas id="jCanvas" style="width:100%" hidden></canvas>
+    <details id="astro"><summary>ജ്യോത്സ്യന്റെ വിവരം / Astrologer details</summary>
+      <p><input id="aName" placeholder="Name"> <input id="aPhone" placeholder="Phone"> <input id="aEmail" placeholder="Email"></p>
+      <label><input type="checkbox" id="aShow" checked style="width:auto"> PDF-ൽ ചേർക്കുക / Print on PDF</label></details>
+    <p><button id="jPdf">PDF / ഷെയർ</button></p>
+  </div>
+  <div id="page8" hidden>
+    <p><span id="rasiLabel"></span> <select id="myRasi"></select></p>
+    <div id="predict" style="text-align:left;font-size:1.1rem;line-height:1.7"></div>
+    
+  </div>
+  <div id="page7" hidden>
+    <p id="noteTabs"></p>
+    <textarea id="note" style="box-sizing:border-box;width:100%;height:55vh;font-size:1.1rem;padding:10px"></textarea>
+    <p><span id="photoLabel"></span> <input type="file" id="photoIn" accept="image/*"></p>
+    <img id="photo" alt="" style="max-width:100%" hidden><br><button id="noPhoto" hidden></button>
+    <p><button id="addNote"></button> <button id="delNote"></button></p><p id="noteMsg"></p>
+  </div>
+  <div id="page6" hidden><p><label><span id="birthLabel"></span><br><input type="datetime-local" id="birth" style="width:auto"></label></p>
+    <p><input id="who" style="width:12em"> <button id="save"></button></p><p id="saveMsg" style="font-weight:700;color:#7CFC9A"></p>
+    <p><select id="savedList"></select> <button id="open"></button> <button id="del"></button></p>
+    <p id="jsBirth"></p><div id="dasha"></div></div>
+  <div id="page2" hidden><div class="chakra" id="navamsa"></div></div>
+  <p>Ayanamsa / അയനാംശം
+    <select id="aya">
+      <option value="23.853">Lahiri (ചിത്രപക്ഷം)</option>
+      <option value="23.760">KP (Krishnamurti)</option>
+      <option value="22.411">Raman</option>
+    </select></p>
+  <button id="langBtn"></button>
+
+<script type="application/json" id="phalamText">
+{
+ "panchanga": {
+  "vaaram": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "tithi": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "nakshatram": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "yogam": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "karanam": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ },
+ "lagnam": [
+  "ധൈര്യവും മുൻകൈ എടുക്കാനുള്ള സ്വഭാവവും",
+  "സ്ഥിരതയും സൗന്ദര്യബോധവും",
+  "ബുദ്ധിയും സംസാരചാതുര്യവും",
+  "സ്നേഹവും കുടുംബബോധവും",
+  "ആത്മവിശ്വാസവും നേതൃഗുണവും",
+  "സൂക്ഷ്മതയും വിശകലനശേഷിയും",
+  "സമനിലയും സൗഹൃദവും",
+  "നിശ്ചയദാർഢ്യവും ഗൗരവവും",
+  "ധർമ്മബോധവും ശുഭാപ്തിവിശ്വാസവും",
+  "അച്ചടക്കവും പരിശ്രമശീലവും",
+  "സ്വതന്ത്രചിന്തയും സേവനമനോഭാവവും",
+  "കരുണയും ഭാവനയും"
+ ],
+ "bhavam": [
+  "ശരീരം, സ്വഭാവം",
+  "ധനം, കുടുംബം, വാക്ക്",
+  "സഹോദരങ്ങൾ, ധൈര്യം",
+  "മാതാവ്, വീട്, വാഹനം",
+  "സന്താനം, ബുദ്ധി",
+  "കടം, രോഗം, ശത്രു",
+  "വിവാഹം, പങ്കാളി",
+  "ആയുസ്സ്, തടസ്സങ്ങൾ",
+  "ഭാഗ്യം, പിതാവ്, ധർമ്മം",
+  "തൊഴിൽ, പദവി",
+  "ലാഭം, സുഹൃത്തുക്കൾ",
+  "ചെലവ്, ദൂരയാത്ര"
+ ],
+ "dasha": [
+  "അധികാരവും ഉത്തരവാദിത്തവും ശ്രദ്ധയിൽ വരുന്ന കാലം.",
+  "മനസ്സും കുടുംബവും പ്രധാനമാകുന്ന കാലം.",
+  "ഊർജ്ജം കൂടുന്ന കാലം",
+  " ക്ഷമ പാലിക്കുക.",
+  "പഠനത്തിനും വ്യാപാരത്തിനും ശ്രദ്ധ നൽകാവുന്ന കാലം.",
+  "വളർച്ചയ്ക്കും ശുഭകാര്യങ്ങൾക്കും അനുകൂലമെന്ന് കരുതുന്ന കാലം.",
+  "കുടുംബസുഖവും കലാതാൽപര്യവും കൂടുന്ന കാലം.",
+  "കഠിനാധ്വാനവും ക്ഷമയും വേണ്ട കാലം.",
+  "മാറ്റങ്ങളും യാത്രകളും ഉണ്ടാകാവുന്ന കാലം.",
+  "ആത്മചിന്തയ്ക്ക് പ്രാധാന്യമുള്ള കാലം."
+ ],
+ "pariharam": [
+  "ശിവക്ഷേത്ര ദർശനം, ആദിത്യഹൃദയം",
+  "ദേവീക്ഷേത്ര ദർശനം, തിങ്കളാഴ്ച വ്രതം",
+  "സുബ്രഹ്മണ്യ ദർശനം",
+  "ശ്രീകൃഷ്ണ ദർശനം, വിഷ്ണു സഹസ്രനാമം",
+  "വിഷ്ണുക്ഷേത്ര ദർശനം, വ്യാഴാഴ്ച വ്രതം",
+  "മഹാലക്ഷ്മി ഭജനം",
+  "ശാസ്താ ദർശനം, നീരാഞ്ജനം",
+  "സർപ്പക്കാവിൽ നൂറും പാലും",
+  "ഗണപതി ഹോമം"
+ ]
+}
+</script>
+
+<script>
+const NAMES = ["Medam", "Edavam", "Mithunam", "Karkidakam", "Chingam", "Kanni",
+               "Thulam", "Vrischikam", "Dhanu", "Makaram", "Kumbham", "Meenam"];
+const ML_NAMES = ["മേടം", "ഇടവം", "മിഥുനം", "കർക്കടകം", "ചിങ്ങം", "കന്നി",
+                  "തുലാം", "വൃശ്ചികം", "ധനു", "മകരം", "കുംഭം", "മീനം"];
+const TEXT = {
+  en: { country: "Country", state: "State", district: "District", refresh: "Refresh", updated: "Updated at", start: "Start sound", on: "Sound is on",
+        note: "Keep the screen open to hear the beeps.", other: "മലയാളം" },
+  ml: { country: "രാജ്യം", state: "സംസ്ഥാനം", district: "ജില്ല", refresh: "പുതുക്കുക", updated: "പുതുക്കിയ സമയം:", start: "ശബ്ദം ഓൺ ചെയ്യുക", on: "ശബ്ദം ഓൺ ആണ്",
+        note: "ബീപ്പ് കേൾക്കാൻ സ്ക്രീൻ ഓൺ ആക്കി വയ്ക്കുക.", other: "English" }
+};
+let lang = "ml";
+
+// [latitude, longitude]. Add more places here.
+// [latitude, longitude]. Kerala by district, other Indian states by capital,
+// other countries by time zone city.
+const PLACES_LIST = {
+  India: { Kerala: {
+    Kozhikode: [11.26, 75.78], Thiruvananthapuram: [8.52, 76.94], Kollam: [8.89, 76.61],
+    Pathanamthitta: [9.26, 76.79], Alappuzha: [9.50, 76.34], Kottayam: [9.59, 76.52],
+    Idukki: [9.85, 76.97], Ernakulam: [9.98, 76.30], Thrissur: [10.53, 76.21],
+    Palakkad: [10.79, 76.65], Malappuram: [11.07, 76.07], Wayanad: [11.61, 76.08],
+    Kannur: [11.87, 75.37], Kasaragod: [12.50, 74.99] },
+    "Andhra Pradesh": {"Alluri Sitharama Raju":[18.08,82.67],"Anakapalli":[17.69,83.0],"Anantapur":[14.68,77.6],"Annamayya":[14.06,78.75],"Bapatla":[15.9,80.47],"Chittoor":[13.22,79.1],"East Godavari":[17.0,81.8],"Eluru":[16.71,81.1],"Guntur":[16.31,80.44],"Kakinada":[16.99,82.25],"Konaseema":[16.58,82.01],"Krishna":[16.19,81.14],"Kurnool":[15.83,78.04],"Nandyal":[15.48,78.48],"NTR":[16.51,80.65],"Palnadu":[16.24,80.05],"Parvathipuram Manyam":[18.78,83.43],"Prakasam":[15.51,80.05],"Nellore":[14.44,79.99],"Sri Sathya Sai":[14.17,77.81],"Srikakulam":[18.3,83.9],"Tirupati":[13.63,79.42],"Visakhapatnam":[17.69,83.22],"Vizianagaram":[18.11,83.4],"West Godavari":[16.54,81.52],"YSR Kadapa":[14.47,78.82]},
+    "Arunachal Pradesh": {"Anjaw":[27.9,96.8],"Changlang":[27.1,95.7],"Dibang Valley":[28.8,95.9],"East Kameng":[27.3,93.0],"East Siang":[28.1,95.3],"Kamle":[27.8,93.9],"Kra Daadi":[27.7,93.4],"Kurung Kumey":[27.9,93.4],"Lepa Rada":[28.0,94.7],"Lohit":[27.9,96.2],"Longding":[26.9,95.3],"Lower Dibang Valley":[28.1,95.8],"Lower Siang":[27.7,94.7],"Lower Subansiri":[27.6,93.8],"Namsai":[27.7,95.9],"Pakke Kessang":[27.1,93.1],"Papum Pare":[27.2,93.7],"Shi Yomi":[28.6,94.1],"Siang":[28.2,95.0],"Tawang":[27.6,91.9],"Tirap":[27.0,95.5],"Upper Siang":[28.6,95.0],"Upper Subansiri":[28.0,94.2],"West Kameng":[27.3,92.4],"West Siang":[28.2,94.8],"Capital Complex Itanagar":[27.1,93.6],"Bichom":[27.4,92.6],"Keyi Panyor":[27.5,93.8]},
+    "Assam": {"Baksa":[26.7,91.4],"Barpeta":[26.3,91.0],"Biswanath":[26.7,93.2],"Bongaigaon":[26.5,90.6],"Cachar":[24.8,92.8],"Charaideo":[27.0,95.0],"Chirang":[26.5,90.5],"Darrang":[26.4,92.0],"Dhemaji":[27.5,94.6],"Dhubri":[26.0,90.0],"Dibrugarh":[27.5,94.9],"Dima Hasao":[25.2,93.0],"Goalpara":[26.2,90.6],"Golaghat":[26.5,94.0],"Hailakandi":[24.7,92.6],"Hojai":[26.0,92.9],"Jorhat":[26.8,94.2],"Kamrup":[26.3,91.6],"Kamrup Metropolitan":[26.1,91.7],"Karbi Anglong":[25.8,93.4],"Karimganj":[24.9,92.4],"Kokrajhar":[26.4,90.3],"Lakhimpur":[27.2,94.1],"Majuli":[27.0,94.2],"Morigaon":[26.3,92.3],"Nagaon":[26.3,92.7],"Nalbari":[26.4,91.4],"Sivasagar":[27.0,94.6],"Sonitpur":[26.6,92.8],"South Salmara-Mankachar":[25.9,90.0],"Tinsukia":[27.5,95.4],"Udalguri":[26.8,92.1],"West Karbi Anglong":[25.8,92.6],"Tamulpur":[26.6,91.6],"Bajali":[26.5,91.2]},
+    "Bihar": {"Araria":[26.1,87.5],"Arwal":[25.2,84.7],"Aurangabad":[24.8,84.4],"Banka":[24.9,86.9],"Begusarai":[25.4,86.1],"Bhagalpur":[25.2,87.0],"Bhojpur":[25.6,84.7],"Buxar":[25.6,84.0],"Darbhanga":[26.2,85.9],"East Champaran":[26.6,84.9],"Gaya":[24.8,85.0],"Gopalganj":[26.5,84.4],"Jamui":[24.9,86.2],"Jehanabad":[25.2,85.0],"Kaimur":[25.0,83.6],"Katihar":[25.5,87.6],"Khagaria":[25.5,86.5],"Kishanganj":[26.1,87.9],"Lakhisarai":[25.2,86.1],"Madhepura":[25.9,86.8],"Madhubani":[26.4,86.1],"Munger":[25.4,86.5],"Muzaffarpur":[26.1,85.4],"Nalanda":[25.2,85.5],"Nawada":[24.9,85.5],"Patna":[25.6,85.1],"Purnia":[25.8,87.5],"Rohtas":[25.0,84.0],"Saharsa":[25.9,86.6],"Samastipur":[25.9,85.8],"Saran":[25.8,84.7],"Sheikhpura":[25.1,85.8],"Sheohar":[26.5,85.3],"Sitamarhi":[26.6,85.5],"Siwan":[26.2,84.4],"Supaul":[26.1,86.6],"Vaishali":[25.7,85.2],"West Champaran":[26.8,84.5]},
+    "Chhattisgarh": {"Balod":[20.7,81.2],"Baloda Bazar":[21.7,82.2],"Balrampur":[23.6,83.6],"Bastar":[19.1,82.0],"Bemetara":[21.7,81.5],"Bijapur":[18.8,80.8],"Bilaspur":[22.1,82.1],"Dantewada":[18.9,81.3],"Dhamtari":[20.7,81.6],"Durg":[21.2,81.3],"Gariaband":[20.6,82.1],"Gaurela-Pendra-Marwahi":[22.8,81.9],"Janjgir-Champa":[22.0,82.6],"Jashpur":[22.9,84.1],"Kabirdham":[22.0,81.2],"Kanker":[20.3,81.5],"Khairagarh-Chhuikhadan-Gandai":[21.4,81.0],"Kondagaon":[19.6,81.7],"Korba":[22.4,82.7],"Koriya":[23.3,82.6],"Mahasamund":[21.1,82.1],"Manendragarh-Chirmiri-Bharatpur":[23.2,82.2],"Mohla-Manpur":[20.6,80.7],"Mungeli":[22.1,81.7],"Narayanpur":[19.7,81.2],"Raigarh":[21.9,83.4],"Raipur":[21.3,81.6],"Rajnandgaon":[21.1,81.0],"Sakti":[22.0,83.0],"Sarangarh-Bilaigarh":[21.6,83.1],"Sukma":[18.4,81.7],"Surajpur":[23.2,82.9],"Surguja":[23.1,83.2]},
+    "Goa": {"North Goa":[15.5,73.8],"South Goa":[15.3,74.0],"Kushavati":[15.2,74.1]},
+    "Gujarat": {"Ahmedabad":[23.0,72.6],"Amreli":[21.6,71.2],"Anand":[22.6,73.0],"Aravalli":[23.5,73.3],"Banaskantha":[24.2,72.4],"Bharuch":[21.7,73.0],"Bhavnagar":[21.8,72.2],"Botad":[22.2,71.7],"Chhota Udaipur":[22.3,74.0],"Dahod":[22.8,74.3],"Dang":[20.8,73.7],"Devbhumi Dwarka":[22.2,69.7],"Gandhinagar":[23.2,72.7],"Gir Somnath":[20.9,70.4],"Jamnagar":[22.5,70.1],"Junagadh":[21.5,70.5],"Kheda":[22.7,72.9],"Kutch":[23.2,69.7],"Mahisagar":[23.1,73.6],"Mehsana":[23.6,72.4],"Morbi":[22.8,70.8],"Narmada":[21.9,73.5],"Navsari":[20.9,72.9],"Panchmahal":[22.8,73.6],"Patan":[23.8,72.1],"Porbandar":[21.6,69.6],"Rajkot":[22.3,70.8],"Sabarkantha":[23.6,73.0],"Surat":[21.2,72.8],"Surendranagar":[22.7,71.6],"Tapi":[21.1,73.4],"Vadodara":[22.3,73.2],"Valsad":[20.6,72.9]},
+    "Haryana": {"Ambala":[30.4,76.8],"Bhiwani":[28.8,76.1],"Charkhi Dadri":[28.6,76.3],"Faridabad":[28.4,77.3],"Fatehabad":[29.5,75.5],"Gurugram":[28.5,77.0],"Hisar":[29.2,75.7],"Jhajjar":[28.6,76.7],"Jind":[29.3,76.3],"Kaithal":[29.8,76.4],"Karnal":[29.7,77.0],"Kurukshetra":[30.0,76.9],"Mahendragarh":[28.0,76.1],"Nuh":[28.1,77.0],"Palwal":[28.1,77.3],"Panchkula":[30.7,76.9],"Panipat":[29.4,77.0],"Rewari":[28.2,76.6],"Rohtak":[28.9,76.6],"Sirsa":[29.5,75.0],"Sonipat":[29.0,77.0],"Yamunanagar":[30.1,77.3],"Hansi":[29.1,76.0]},
+    "Himachal Pradesh": {"Bilaspur":[31.3,76.8],"Chamba":[32.6,76.1],"Hamirpur":[31.7,76.5],"Kangra":[32.2,76.3],"Kinnaur":[31.5,78.3],"Kullu":[32.0,77.1],"Lahaul and Spiti":[32.6,77.0],"Mandi":[31.7,76.9],"Shimla":[31.1,77.2],"Sirmaur":[30.6,77.3],"Solan":[30.9,77.1],"Una":[31.5,76.3]},
+    "Jharkhand": {"Bokaro":[23.7,86.2],"Chatra":[24.2,84.9],"Deoghar":[24.5,86.7],"Dhanbad":[23.8,86.4],"Dumka":[24.3,87.2],"East Singhbhum":[22.8,86.2],"Garhwa":[24.2,83.8],"Giridih":[24.2,86.3],"Godda":[24.8,87.2],"Gumla":[23.0,84.5],"Hazaribagh":[24.0,85.4],"Jamtara":[24.0,86.8],"Khunti":[23.1,85.3],"Koderma":[24.5,85.6],"Latehar":[23.7,84.5],"Lohardaga":[23.4,84.7],"Pakur":[24.6,87.8],"Palamu":[24.0,84.1],"Ramgarh":[23.6,85.5],"Ranchi":[23.3,85.3],"Sahibganj":[25.2,87.6],"Seraikela Kharsawan":[22.7,85.9],"Simdega":[22.6,84.5],"West Singhbhum":[22.6,85.8]},
+    "Karnataka": {"Bagalkot":[16.18,75.7],"Ballari":[15.14,76.92],"Belagavi":[15.85,74.5],"Bengaluru Rural":[13.29,77.54],"Bengaluru Urban":[12.97,77.59],"Bidar":[17.91,77.52],"Chamarajanagar":[11.92,76.94],"Chikkaballapur":[13.43,77.73],"Chikkamagaluru":[13.32,75.77],"Chitradurga":[14.23,76.4],"Dakshina Kannada":[12.91,74.86],"Davanagere":[14.46,75.92],"Dharwad":[15.46,75.01],"Gadag":[15.43,75.63],"Hassan":[13.01,76.1],"Haveri":[14.79,75.4],"Kalaburagi":[17.33,76.83],"Kodagu":[12.42,75.74],"Kolar":[13.14,78.13],"Koppal":[15.35,76.15],"Mandya":[12.52,76.9],"Mysuru":[12.3,76.64],"Raichur":[16.21,77.36],"Ramanagara":[12.72,77.28],"Shivamogga":[13.93,75.57],"Tumakuru":[13.34,77.1],"Udupi":[13.34,74.75],"Uttara Kannada":[14.81,74.13],"Vijayanagara":[15.27,76.39],"Vijayapura":[16.83,75.72],"Yadgir":[16.77,77.14]},
+    "Madhya Pradesh": {"Agar Malwa":[23.7,76.0],"Alirajpur":[22.3,74.4],"Anuppur":[23.1,81.7],"Ashoknagar":[24.6,77.7],"Balaghat":[21.8,80.2],"Barwani":[22.0,74.9],"Betul":[21.9,77.9],"Bhind":[26.6,78.8],"Bhopal":[23.3,77.4],"Burhanpur":[21.3,76.2],"Chhatarpur":[24.9,79.6],"Chhindwara":[22.1,78.9],"Damoh":[23.8,79.4],"Datia":[25.7,78.5],"Dewas":[23.0,76.1],"Dhar":[22.6,75.3],"Dindori":[22.9,81.1],"Guna":[24.6,77.3],"Gwalior":[26.2,78.2],"Harda":[22.3,77.1],"Indore":[22.7,75.9],"Jabalpur":[23.2,79.9],"Jhabua":[22.8,74.6],"Katni":[23.8,80.4],"Khandwa":[21.8,76.4],"Khargone":[21.8,75.6],"Maihar":[24.3,80.8],"Mandla":[22.6,80.4],"Mandsaur":[24.1,75.1],"Mauganj":[24.7,81.9],"Morena":[26.5,78.0],"Narmadapuram":[22.8,77.7],"Narsinghpur":[22.9,79.2],"Neemuch":[24.5,74.9],"Niwari":[25.4,78.8],"Pandhurna":[21.6,78.5],"Panna":[24.7,80.2],"Raisen":[23.3,77.8],"Rajgarh":[24.0,76.7],"Ratlam":[23.3,75.0],"Rewa":[24.5,81.3],"Sagar":[23.8,78.7],"Satna":[24.6,80.8],"Sehore":[23.2,77.1],"Seoni":[22.1,79.5],"Shahdol":[23.3,81.4],"Shajapur":[23.4,76.3],"Sheopur":[25.7,76.7],"Shivpuri":[25.4,77.7],"Sidhi":[24.4,81.9],"Singrauli":[24.2,82.7],"Tikamgarh":[24.7,78.8],"Ujjain":[23.2,75.8],"Umaria":[23.5,80.8],"Vidisha":[23.5,77.8]},
+    "Maharashtra": {"Ahilyanagar":[19.1,74.7],"Akola":[20.7,77.0],"Amravati":[20.9,77.8],"Beed":[19.0,75.8],"Bhandara":[21.2,79.7],"Buldhana":[20.5,76.2],"Chandrapur":[20.0,79.3],"Chhatrapati Sambhajinagar":[19.9,75.3],"Dharashiv":[18.2,76.0],"Dhule":[20.9,74.8],"Gadchiroli":[20.2,80.0],"Gondia":[21.5,80.2],"Hingoli":[19.7,77.1],"Jalgaon":[21.0,75.6],"Jalna":[19.8,75.9],"Kolhapur":[16.7,74.2],"Latur":[18.4,76.6],"Mumbai City":[18.9,72.8],"Mumbai Suburban":[19.1,72.9],"Nagpur":[21.1,79.1],"Nanded":[19.2,77.3],"Nandurbar":[21.4,74.2],"Nashik":[20.0,73.8],"Palghar":[19.7,72.8],"Parbhani":[19.3,76.8],"Pune":[18.5,73.9],"Raigad":[18.6,72.9],"Ratnagiri":[17.0,73.3],"Sangli":[16.9,74.6],"Satara":[17.7,74.0],"Sindhudurg":[16.1,73.7],"Solapur":[17.7,75.9],"Thane":[19.2,73.0],"Wardha":[20.7,78.6],"Washim":[20.1,77.1],"Yavatmal":[20.4,78.1]},
+    "Manipur": {"Bishnupur":[24.6,93.8],"Chandel":[24.3,94.0],"Churachandpur":[24.3,93.7],"Imphal East":[24.8,94.0],"Imphal West":[24.8,93.9],"Jiribam":[24.8,93.1],"Kakching":[24.5,94.0],"Kamjong":[24.9,94.5],"Kangpokpi":[25.2,94.0],"Noney":[24.9,93.6],"Pherzawl":[24.3,93.2],"Senapati":[25.3,94.0],"Tamenglong":[25.0,93.5],"Tengnoupal":[24.4,94.2],"Thoubal":[24.6,94.0],"Ukhrul":[25.1,94.4]},
+    "Meghalaya": {"East Garo Hills":[25.5,90.6],"East Jaintia Hills":[25.4,92.4],"East Khasi Hills":[25.6,91.9],"North Garo Hills":[25.9,90.6],"Ri Bhoi":[25.9,91.9],"South Garo Hills":[25.2,90.6],"South West Garo Hills":[25.5,89.9],"South West Khasi Hills":[25.3,91.3],"West Garo Hills":[25.5,90.2],"West Jaintia Hills":[25.5,92.2],"West Khasi Hills":[25.5,91.3],"Eastern West Khasi Hills":[25.6,91.6]},
+    "Mizoram": {"Aizawl":[23.7,92.7],"Champhai":[23.5,93.3],"Hnahthial":[23.0,92.9],"Khawzawl":[23.5,93.2],"Kolasib":[24.2,92.7],"Lawngtlai":[22.5,92.9],"Lunglei":[22.9,92.7],"Mamit":[23.9,92.5],"Saiha":[22.5,93.0],"Saitual":[23.7,93.0],"Serchhip":[23.3,92.8]},
+    "Nagaland": {"Chumoukedima":[25.8,93.8],"Dimapur":[25.9,93.7],"Kiphire":[25.9,94.8],"Kohima":[25.7,94.1],"Longleng":[26.5,94.8],"Mokokchung":[26.3,94.5],"Mon":[26.8,95.0],"Niuland":[25.9,93.9],"Noklak":[26.2,95.0],"Peren":[25.5,93.7],"Phek":[25.7,94.5],"Shamator":[26.1,94.9],"Tseminyu":[25.9,94.2],"Tuensang":[26.3,94.8],"Wokha":[26.1,94.3],"Zunheboto":[26.0,94.5],"Meluri":[25.7,94.6]},
+    "Odisha": {"Angul":[20.8,85.1],"Balangir":[20.7,83.5],"Balasore":[21.5,86.9],"Bargarh":[21.3,83.6],"Bhadrak":[21.1,86.5],"Boudh":[20.8,84.3],"Cuttack":[20.5,85.9],"Deogarh":[21.5,84.7],"Dhenkanal":[20.7,85.6],"Gajapati":[18.8,84.1],"Ganjam":[19.4,85.1],"Jagatsinghpur":[20.3,86.2],"Jajpur":[20.8,86.3],"Jharsuguda":[21.9,84.0],"Kalahandi":[19.9,83.2],"Kandhamal":[20.5,84.2],"Kendrapara":[20.5,86.4],"Keonjhar":[21.6,85.6],"Khordha":[20.2,85.6],"Koraput":[18.8,82.7],"Malkangiri":[18.4,81.9],"Mayurbhanj":[21.9,86.7],"Nabarangpur":[19.2,82.5],"Nayagarh":[20.1,85.1],"Nuapada":[20.8,82.5],"Puri":[19.8,85.8],"Rayagada":[19.2,83.4],"Sambalpur":[21.5,84.0],"Subarnapur":[20.8,83.9],"Sundargarh":[22.1,84.0]},
+    "Punjab": {"Amritsar":[31.6,74.9],"Barnala":[30.4,75.5],"Bathinda":[30.2,74.9],"Faridkot":[30.7,74.8],"Fatehgarh Sahib":[30.6,76.4],"Fazilka":[30.4,74.0],"Ferozepur":[30.9,74.6],"Gurdaspur":[32.0,75.4],"Hoshiarpur":[31.5,75.9],"Jalandhar":[31.3,75.6],"Kapurthala":[31.4,75.4],"Ludhiana":[30.9,75.9],"Malerkotla":[30.5,75.9],"Mansa":[30.0,75.4],"Moga":[30.8,75.2],"Muktsar":[30.5,74.5],"Pathankot":[32.3,75.7],"Patiala":[30.3,76.4],"Rupnagar":[31.0,76.5],"Sangrur":[30.2,75.8],"SAS Nagar":[30.7,76.7],"SBS Nagar":[31.1,76.1],"Tarn Taran":[31.5,74.9]},
+    "Rajasthan": {"Ajmer":[26.5,74.6],"Alwar":[27.6,76.6],"Balotra":[25.8,72.2],"Banswara":[23.5,74.4],"Baran":[25.1,76.5],"Barmer":[25.8,71.4],"Beawar":[26.1,74.3],"Bharatpur":[27.2,77.5],"Bhilwara":[25.3,74.6],"Bikaner":[28.0,73.3],"Bundi":[25.4,75.6],"Chittorgarh":[24.9,74.6],"Churu":[28.3,75.0],"Dausa":[26.9,76.3],"Deeg":[27.5,77.3],"Dholpur":[26.7,77.9],"Didwana-Kuchaman":[27.4,74.6],"Dungarpur":[23.8,73.7],"Hanumangarh":[29.6,74.3],"Jaipur":[26.9,75.8],"Jaisalmer":[26.9,70.9],"Jalore":[25.3,72.6],"Jhalawar":[24.6,76.2],"Jhunjhunu":[28.1,75.4],"Jodhpur":[26.3,73.0],"Karauli":[26.5,77.0],"Khairthal-Tijara":[27.8,76.6],"Kota":[25.2,75.8],"Kotputli-Behror":[27.7,76.2],"Nagaur":[27.2,73.7],"Pali":[25.8,73.3],"Phalodi":[27.1,72.4],"Pratapgarh":[24.0,74.8],"Rajsamand":[25.1,73.9],"Salumbar":[24.1,74.0],"Sawai Madhopur":[26.0,76.4],"Sikar":[27.6,75.1],"Sirohi":[24.9,72.9],"Sri Ganganagar":[29.9,73.9],"Tonk":[26.2,75.8],"Udaipur":[24.6,73.7]},
+    "Sikkim": {"Gangtok":[27.3,88.6],"Gyalshing":[27.3,88.3],"Mangan":[27.5,88.5],"Namchi":[27.2,88.4],"Pakyong":[27.2,88.6],"Soreng":[27.2,88.2]},
+    "Tamil Nadu": {"Ariyalur":[11.14,79.08],"Chengalpattu":[12.69,79.98],"Chennai":[13.08,80.27],"Coimbatore":[11.02,76.96],"Cuddalore":[11.75,79.76],"Dharmapuri":[12.13,78.16],"Dindigul":[10.36,77.98],"Erode":[11.34,77.72],"Kallakurichi":[11.74,78.96],"Kancheepuram":[12.83,79.7],"Kanniyakumari":[8.18,77.41],"Karur":[10.96,78.08],"Krishnagiri":[12.52,78.21],"Madurai":[9.93,78.12],"Mayiladuthurai":[11.1,79.65],"Nagapattinam":[10.77,79.84],"Namakkal":[11.22,78.17],"Nilgiris":[11.41,76.7],"Perambalur":[11.23,78.88],"Pudukkottai":[10.38,78.82],"Ramanathapuram":[9.37,78.83],"Ranipet":[12.93,79.33],"Salem":[11.66,78.15],"Sivaganga":[9.85,78.48],"Tenkasi":[8.96,77.32],"Thanjavur":[10.79,79.14],"Theni":[10.01,77.48],"Thoothukudi":[8.76,78.13],"Tiruchirappalli":[10.79,78.7],"Tirunelveli":[8.71,77.76],"Tirupathur":[12.5,78.57],"Tiruppur":[11.11,77.34],"Tiruvallur":[13.14,79.91],"Tiruvannamalai":[12.23,79.07],"Tiruvarur":[10.77,79.64],"Vellore":[12.92,79.13],"Viluppuram":[11.94,79.49],"Virudhunagar":[9.58,77.96]},
+    "Telangana": {"Adilabad":[19.66,78.53],"Bhadradri Kothagudem":[17.55,80.62],"Hanumakonda":[18.01,79.56],"Hyderabad":[17.39,78.49],"Jagtial":[18.79,78.91],"Jangaon":[17.73,79.15],"Jayashankar Bhupalpally":[18.43,79.86],"Jogulamba Gadwal":[16.23,77.8],"Kamareddy":[18.32,78.34],"Karimnagar":[18.44,79.13],"Khammam":[17.25,80.15],"Komaram Bheem":[19.36,79.28],"Mahabubabad":[17.6,80.0],"Mahabubnagar":[16.74,77.99],"Mancherial":[18.87,79.44],"Medak":[18.05,78.26],"Medchal-Malkajgiri":[17.55,78.57],"Mulugu":[18.19,79.94],"Nagarkurnool":[16.48,78.31],"Nalgonda":[17.05,79.27],"Narayanpet":[16.74,77.5],"Nirmal":[19.1,78.34],"Nizamabad":[18.67,78.09],"Peddapalli":[18.62,79.37],"Rajanna Sircilla":[18.39,78.81],"Rangareddy":[17.25,78.39],"Sangareddy":[17.62,78.09],"Siddipet":[18.1,78.85],"Suryapet":[17.14,79.62],"Vikarabad":[17.34,77.9],"Wanaparthy":[16.37,78.06],"Warangal":[17.97,79.59],"Yadadri Bhuvanagiri":[17.51,78.89]},
+    "Tripura": {"Dhalai":[23.9,91.9],"Gomati":[23.5,91.5],"Khowai":[24.1,91.6],"North Tripura":[24.4,92.2],"Sepahijala":[23.7,91.3],"South Tripura":[23.3,91.5],"Unakoti":[24.3,92.0],"West Tripura":[23.8,91.3]},
+    "Uttar Pradesh": {"Agra":[27.2,78.0],"Aligarh":[27.9,78.1],"Ambedkar Nagar":[26.4,82.5],"Amethi":[26.2,81.8],"Amroha":[28.9,78.5],"Auraiya":[26.5,79.5],"Ayodhya":[26.8,82.2],"Azamgarh":[26.1,83.2],"Baghpat":[28.9,77.2],"Bahraich":[27.6,81.6],"Ballia":[25.8,84.1],"Balrampur":[27.4,82.2],"Banda":[25.5,80.3],"Barabanki":[26.9,81.2],"Bareilly":[28.4,79.4],"Basti":[26.8,82.7],"Bhadohi":[25.4,82.6],"Bijnor":[29.4,78.1],"Budaun":[28.0,79.1],"Bulandshahr":[28.4,77.9],"Chandauli":[25.3,83.3],"Chitrakoot":[25.2,80.9],"Deoria":[26.5,83.8],"Etah":[27.6,78.7],"Etawah":[26.8,79.0],"Farrukhabad":[27.4,79.6],"Fatehpur":[25.9,80.8],"Firozabad":[27.2,78.4],"Gautam Buddha Nagar":[28.5,77.5],"Ghaziabad":[28.7,77.4],"Ghazipur":[25.6,83.6],"Gonda":[27.1,82.0],"Gorakhpur":[26.8,83.4],"Hamirpur":[26.0,80.1],"Hapur":[28.7,77.8],"Hardoi":[27.4,80.1],"Hathras":[27.6,78.1],"Jalaun":[26.0,79.5],"Jaunpur":[25.7,82.7],"Jhansi":[25.4,78.6],"Kannauj":[27.1,79.9],"Kanpur Dehat":[26.4,80.0],"Kanpur Nagar":[26.4,80.3],"Kasganj":[27.8,78.6],"Kaushambi":[25.5,81.4],"Kushinagar":[26.9,84.0],"Lakhimpur Kheri":[27.9,80.8],"Lalitpur":[24.7,78.4],"Lucknow":[26.8,80.9],"Maharajganj":[27.1,83.6],"Mahoba":[25.3,79.9],"Mainpuri":[27.2,79.0],"Mathura":[27.5,77.7],"Mau":[25.9,83.6],"Meerut":[29.0,77.7],"Mirzapur":[25.1,82.6],"Moradabad":[28.8,78.8],"Muzaffarnagar":[29.5,77.7],"Pilibhit":[28.6,79.8],"Pratapgarh":[25.9,82.0],"Prayagraj":[25.4,81.8],"Raebareli":[26.2,81.2],"Rampur":[28.8,79.0],"Saharanpur":[30.0,77.5],"Sambhal":[28.6,78.6],"Sant Kabir Nagar":[26.8,83.1],"Shahjahanpur":[27.9,79.9],"Shamli":[29.4,77.3],"Shravasti":[27.7,81.9],"Siddharthnagar":[27.3,83.1],"Sitapur":[27.6,80.7],"Sonbhadra":[24.7,83.1],"Sultanpur":[26.3,82.1],"Unnao":[26.5,80.5],"Varanasi":[25.3,83.0]},
+    "Uttarakhand": {"Almora":[29.6,79.7],"Bageshwar":[29.8,79.8],"Chamoli":[30.4,79.3],"Champawat":[29.3,80.1],"Dehradun":[30.3,78.0],"Haridwar":[29.9,78.2],"Nainital":[29.4,79.5],"Pauri Garhwal":[30.2,78.8],"Pithoragarh":[29.6,80.2],"Rudraprayag":[30.3,79.0],"Tehri Garhwal":[30.4,78.5],"Udham Singh Nagar":[29.0,79.4],"Uttarkashi":[30.7,78.4]},
+    "West Bengal": {"Alipurduar":[26.5,89.5],"Bankura":[23.2,87.1],"Birbhum":[23.9,87.5],"Cooch Behar":[26.3,89.4],"Dakshin Dinajpur":[25.2,88.8],"Darjeeling":[27.0,88.3],"Hooghly":[22.9,88.4],"Howrah":[22.6,88.3],"Jalpaiguri":[26.5,88.7],"Jhargram":[22.5,87.0],"Kalimpong":[27.1,88.5],"Kolkata":[22.6,88.4],"Malda":[25.0,88.1],"Murshidabad":[24.1,88.3],"Nadia":[23.4,88.5],"North 24 Parganas":[22.7,88.5],"Paschim Bardhaman":[23.7,87.0],"Paschim Medinipur":[22.4,87.3],"Purba Bardhaman":[23.2,87.9],"Purba Medinipur":[22.3,87.9],"Purulia":[23.3,86.4],"South 24 Parganas":[22.4,88.4],"Uttar Dinajpur":[25.6,88.1]},
+    "Andaman and Nicobar": {"Nicobar":[9.2,92.8],"North and Middle Andaman":[12.9,92.9],"South Andaman":[11.6,92.7]},
+    "Chandigarh": { "Chandigarh": [30.73,76.78] },
+    "Dadra, Nagar Haveli, Daman and Diu": {"Dadra and Nagar Haveli":[20.3,73.0],"Daman":[20.4,72.8],"Diu":[20.7,71.0]},
+    "Delhi": {"Central":[28.6,77.2],"Central North":[28.7,77.2],"East":[28.6,77.3],"New Delhi":[28.6,77.2],"North":[28.7,77.1],"North East":[28.7,77.3],"North West":[28.7,77.1],"Old Delhi":[28.7,77.2],"Outer North":[28.8,77.1],"South":[28.5,77.2],"South East":[28.5,77.3],"South West":[28.6,77.0],"West":[28.7,77.1]},
+    "Jammu and Kashmir": {"Anantnag":[33.7,75.2],"Bandipora":[34.4,74.7],"Baramulla":[34.2,74.3],"Budgam":[34.0,74.7],"Doda":[33.1,75.5],"Ganderbal":[34.2,74.8],"Jammu":[32.7,74.9],"Kathua":[32.4,75.5],"Kishtwar":[33.3,75.8],"Kulgam":[33.6,75.0],"Kupwara":[34.5,74.3],"Poonch":[33.8,74.1],"Pulwama":[33.9,74.9],"Rajouri":[33.4,74.3],"Ramban":[33.2,75.2],"Reasi":[33.1,74.8],"Samba":[32.6,75.1],"Shopian":[33.7,74.8],"Srinagar":[34.1,74.8],"Udhampur":[32.9,75.1]},
+    "Ladakh": {"Leh":[34.2,77.6],"Kargil":[34.6,76.1],"Zanskar":[33.5,76.9],"Drass":[34.4,75.8],"Sham":[34.3,77.2],"Nubra":[34.6,77.6],"Changthang":[33.2,78.7]},
+    "Lakshadweep": { "Kavaratti": [10.57,72.64] },
+    "Puducherry": {"Puducherry":[11.9,79.8],"Karaikal":[10.9,79.8],"Mahe":[11.7,75.5],"Yanam":[16.7,82.2]} },
+  "America (USA)": {"Alabama":{"Birmingham":[33.52,-86.8]},"Alaska":{"Anchorage":[61.22,-149.9]},"Arizona":{"Phoenix":[33.45,-112.07]},"Arkansas":{"Little Rock":[34.75,-92.29]},"California":{"Los Angeles":[34.05,-118.24],"San Francisco":[37.77,-122.42],"San Jose":[37.34,-121.89],"San Diego":[32.72,-117.16]},"Colorado":{"Denver":[39.74,-104.99]},"Connecticut":{"Hartford":[41.77,-72.67]},"Delaware":{"Wilmington":[39.74,-75.55]},"District of Columbia":{"Washington":[38.91,-77.04]},"Florida":{"Miami":[25.76,-80.19],"Orlando":[28.54,-81.38],"Tampa":[27.95,-82.46]},"Georgia":{"Atlanta":[33.75,-84.39]},"Hawaii":{"Honolulu":[21.31,-157.86]},"Idaho":{"Boise":[43.62,-116.2]},"Illinois":{"Chicago":[41.88,-87.63]},"Indiana":{"Indianapolis":[39.77,-86.16]},"Iowa":{"Des Moines":[41.59,-93.62]},"Kansas":{"Wichita":[37.69,-97.34]},"Kentucky":{"Louisville":[38.25,-85.76]},"Louisiana":{"New Orleans":[29.95,-90.07]},"Maine":{"Portland":[43.66,-70.26]},"Maryland":{"Baltimore":[39.29,-76.61]},"Massachusetts":{"Boston":[42.36,-71.06]},"Michigan":{"Detroit":[42.33,-83.05]},"Minnesota":{"Minneapolis":[44.98,-93.27]},"Mississippi":{"Jackson":[32.3,-90.18]},"Missouri":{"St. Louis":[38.63,-90.2],"Kansas City":[39.1,-94.58]},"Montana":{"Billings":[45.78,-108.5]},"Nebraska":{"Omaha":[41.26,-95.93]},"Nevada":{"Las Vegas":[36.17,-115.14]},"New Hampshire":{"Manchester":[42.99,-71.45]},"New Jersey":{"Newark":[40.74,-74.17],"Edison":[40.52,-74.41]},"New Mexico":{"Albuquerque":[35.08,-106.65]},"New York":{"New York City":[40.71,-74.01],"Buffalo":[42.89,-78.88]},"North Carolina":{"Charlotte":[35.23,-80.84],"Raleigh":[35.78,-78.64]},"North Dakota":{"Fargo":[46.88,-96.79]},"Ohio":{"Columbus":[39.96,-83.0],"Cleveland":[41.5,-81.69]},"Oklahoma":{"Oklahoma City":[35.47,-97.52]},"Oregon":{"Portland":[45.52,-122.68]},"Pennsylvania":{"Philadelphia":[39.95,-75.17],"Pittsburgh":[40.44,-80.0]},"Rhode Island":{"Providence":[41.82,-71.41]},"South Carolina":{"Columbia":[34.0,-81.03]},"South Dakota":{"Sioux Falls":[43.55,-96.7]},"Tennessee":{"Nashville":[36.16,-86.78]},"Texas":{"Houston":[29.76,-95.37],"Dallas":[32.78,-96.8],"Austin":[30.27,-97.74],"San Antonio":[29.42,-98.49]},"Utah":{"Salt Lake City":[40.76,-111.89]},"Vermont":{"Burlington":[44.48,-73.21]},"Virginia":{"Richmond":[37.54,-77.44]},"Washington":{"Seattle":[47.61,-122.33]},"West Virginia":{"Charleston":[38.35,-81.63]},"Wisconsin":{"Milwaukee":[43.04,-87.91]},"Wyoming":{"Cheyenne":[41.14,-104.82]}},
+  ...{"Afghanistan":{"Cities":{"Kabul":[34.52,69.2]}},"Albania":{"Cities":{"Tirane":[41.33,19.83]}},"Algeria":{"Cities":{"Algiers":[36.78,3.05]}},"Andorra":{"Cities":{"Andorra":[42.5,1.52]}},"Angola":{"Cities":{"Luanda":[-8.8,13.23]}},"Anguilla":{"Cities":{"Anguilla":[18.2,-63.07]}},"Antigua & Barbuda":{"Cities":{"Antigua":[17.05,-61.8]}},"Argentina":{"Cities":{"Buenos Aires":[-34.6,-58.45],"Cordoba":[-31.4,-64.18],"Salta":[-24.78,-65.42],"Jujuy":[-24.18,-65.3],"Tucuman":[-26.82,-65.22],"Catamarca":[-28.47,-65.78],"La Rioja":[-29.43,-66.85],"San Juan":[-31.53,-68.52],"Mendoza":[-32.88,-68.82],"San Luis":[-33.32,-66.35],"Rio Gallegos":[-51.63,-69.22],"Ushuaia":[-54.8,-68.3]}},"Armenia":{"Cities":{"Yerevan":[40.18,44.5]}},"Aruba":{"Cities":{"Aruba":[12.5,-69.97]}},"Australia":{"Cities":{"Lord Howe":[-31.55,159.08],"Macquarie":[-54.5,158.95],"Hobart":[-42.88,147.32],"Melbourne":[-37.82,144.97],"Sydney":[-33.87,151.22],"Broken Hill":[-31.95,141.45],"Brisbane":[-27.47,153.03],"Lindeman":[-20.27,149.0],"Adelaide":[-34.92,138.58],"Darwin":[-12.47,130.83],"Perth":[-31.95,115.85],"Eucla":[-31.72,128.87]}},"Austria":{"Cities":{"Vienna":[48.22,16.33]}},"Azerbaijan":{"Cities":{"Baku":[40.38,49.85]}},"Bahamas":{"Cities":{"Nassau":[25.08,-77.35]}},"Bahrain":{"Cities":{"Bahrain":[26.38,50.58]}},"Bangladesh":{"Cities":{"Dhaka":[23.72,90.42]}},"Barbados":{"Cities":{"Barbados":[13.1,-59.62]}},"Belarus":{"Cities":{"Minsk":[53.9,27.57]}},"Belgium":{"Cities":{"Brussels":[50.83,4.33]}},"Belize":{"Cities":{"Belize":[17.5,-88.2]}},"Benin":{"Cities":{"Porto-Novo":[6.48,2.62]}},"Bermuda":{"Cities":{"Bermuda":[32.28,-64.77]}},"Bhutan":{"Cities":{"Thimphu":[27.47,89.65]}},"Bolivia":{"Cities":{"La Paz":[-16.5,-68.15]}},"Bosnia & Herzegovina":{"Cities":{"Sarajevo":[43.87,18.42]}},"Botswana":{"Cities":{"Gaborone":[-24.65,25.92]}},"Brazil":{"Cities":{"Noronha":[-3.85,-32.42],"Belem":[-1.45,-48.48],"Fortaleza":[-3.72,-38.5],"Recife":[-8.05,-34.9],"Araguaina":[-7.2,-48.2],"Maceio":[-9.67,-35.72],"Bahia":[-12.98,-38.52],"Sao Paulo":[-23.53,-46.62],"Campo Grande":[-20.45,-54.62],"Cuiaba":[-15.58,-56.08],"Santarem":[-2.43,-54.87],"Porto Velho":[-8.77,-63.9],"Boa Vista":[2.82,-60.67],"Manaus":[-3.13,-60.02],"Eirunepe":[-6.67,-69.87],"Rio Branco":[-9.97,-67.8]}},"Britain (UK)":{"Cities":{"London":[51.51,-0.13]}},"British Indian Ocean Territory":{"Cities":{"Chagos":[-7.33,72.42]}},"Brunei":{"Cities":{"Brunei":[4.93,114.92]}},"Bulgaria":{"Cities":{"Sofia":[42.68,23.32]}},"Burkina Faso":{"Cities":{"Ouagadougou":[12.37,-1.52]}},"Burundi":{"Cities":{"Bujumbura":[-3.38,29.37]}},"Cambodia":{"Cities":{"Phnom Penh":[11.55,104.92]}},"Cameroon":{"Cities":{"Douala":[4.05,9.7]}},"Canada":{"Cities":{"St Johns":[47.57,-52.72],"Halifax":[44.65,-63.6],"Glace Bay":[46.2,-59.95],"Moncton":[46.1,-64.78],"Goose Bay":[53.33,-60.42],"Blanc-Sablon":[51.42,-57.12],"Toronto":[43.65,-79.38],"Iqaluit":[63.73,-68.47],"Atikokan":[48.76,-91.62],"Winnipeg":[49.88,-97.15],"Rankin Inlet":[62.82,-92.08],"Regina":[50.4,-104.65],"Swift Current":[50.28,-107.83],"Edmonton":[53.55,-113.47],"Vancouver":[49.27,-123.12],"Creston":[49.1,-116.52],"Dawson Creek":[55.77,-120.23],"Fort Nelson":[58.8,-122.7],"Whitehorse":[60.72,-135.05],"Dawson":[64.07,-139.42]}},"Cape Verde":{"Cities":{"Cape Verde":[14.92,-23.52]}},"Caribbean NL":{"Cities":{"Kralendijk":[12.15,-68.28]}},"Cayman Islands":{"Cities":{"Cayman":[19.3,-81.38]}},"Central African Rep.":{"Cities":{"Bangui":[4.37,18.58]}},"Chad":{"Cities":{"Ndjamena":[12.12,15.05]}},"Chile":{"Cities":{"Santiago":[-33.45,-70.67],"Coyhaique":[-45.57,-72.07],"Punta Arenas":[-53.15,-70.92],"Easter":[-27.15,-109.43]}},"China":{"Cities":{"Shanghai":[31.23,121.47],"Urumqi":[43.8,87.58]}},"Christmas Island":{"Cities":{"Christmas":[-10.42,105.72]}},"Cocos (Keeling) Islands":{"Cities":{"Cocos":[-12.17,96.92]}},"Colombia":{"Cities":{"Bogota":[4.6,-74.08]}},"Comoros":{"Cities":{"Comoro":[-11.68,43.27]}},"Congo (Dem. Rep.)":{"Cities":{"Kinshasa":[-4.3,15.3],"Lubumbashi":[-11.67,27.47]}},"Congo (Rep.)":{"Cities":{"Brazzaville":[-4.27,15.28]}},"Cook Islands":{"Cities":{"Rarotonga":[-21.23,-159.77]}},"Costa Rica":{"Cities":{"Costa Rica":[9.93,-84.08]}},"Croatia":{"Cities":{"Zagreb":[45.8,15.97]}},"Cuba":{"Cities":{"Havana":[23.13,-82.37]}},"Curaçao":{"Cities":{"Curacao":[12.18,-69.0]}},"Cyprus":{"Cities":{"Nicosia":[35.17,33.37],"Famagusta":[35.12,33.95]}},"Czech Republic":{"Cities":{"Prague":[50.08,14.43]}},"Côte d’Ivoire":{"Cities":{"Abidjan":[5.32,-4.03]}},"Denmark":{"Cities":{"Copenhagen":[55.67,12.58]}},"Djibouti":{"Cities":{"Djibouti":[11.6,43.15]}},"Dominica":{"Cities":{"Dominica":[15.3,-61.4]}},"Dominican Republic":{"Cities":{"Santo Domingo":[18.47,-69.9]}},"East Timor":{"Cities":{"Dili":[-8.55,125.58]}},"Ecuador":{"Cities":{"Guayaquil":[-2.17,-79.83],"Galapagos":[-0.9,-89.6]}},"Egypt":{"Cities":{"Cairo":[30.05,31.25]}},"El Salvador":{"Cities":{"El Salvador":[13.7,-89.2]}},"Equatorial Guinea":{"Cities":{"Malabo":[3.75,8.78]}},"Eritrea":{"Cities":{"Asmara":[15.33,38.88]}},"Estonia":{"Cities":{"Tallinn":[59.42,24.75]}},"Eswatini (Swaziland)":{"Cities":{"Mbabane":[-26.3,31.1]}},"Ethiopia":{"Cities":{"Addis Ababa":[9.03,38.7]}},"Falkland Islands":{"Cities":{"Stanley":[-51.7,-57.85]}},"Faroe Islands":{"Cities":{"Faroe":[62.02,-6.77]}},"Fiji":{"Cities":{"Fiji":[-18.13,178.42]}},"Finland":{"Cities":{"Helsinki":[60.17,24.97]}},"France":{"Cities":{"Paris":[48.87,2.33]}},"French Guiana":{"Cities":{"Cayenne":[4.93,-52.33]}},"French Polynesia":{"Cities":{"Tahiti":[-17.53,-149.57],"Marquesas":[-9.0,-139.5],"Gambier":[-23.13,-134.95]}},"French S. Terr.":{"Cities":{"Kerguelen":[-49.35,70.22]}},"Gabon":{"Cities":{"Libreville":[0.38,9.45]}},"Gambia":{"Cities":{"Banjul":[13.47,-16.65]}},"Georgia":{"Cities":{"Tbilisi":[41.72,44.82]}},"Germany":{"Cities":{"Berlin":[52.5,13.37],"Busingen":[47.7,8.68]}},"Ghana":{"Cities":{"Accra":[5.55,-0.22]}},"Gibraltar":{"Cities":{"Gibraltar":[36.13,-5.35]}},"Greece":{"Cities":{"Athens":[37.97,23.72]}},"Greenland":{"Cities":{"Nuuk":[64.18,-51.73]}},"Grenada":{"Cities":{"Grenada":[12.05,-61.75]}},"Guadeloupe":{"Cities":{"Guadeloupe":[16.23,-61.53]}},"Guam":{"Cities":{"Guam":[13.47,144.75]}},"Guatemala":{"Cities":{"Guatemala":[14.63,-90.52]}},"Guernsey":{"Cities":{"Guernsey":[49.45,-2.54]}},"Guinea":{"Cities":{"Conakry":[9.52,-13.72]}},"Guinea-Bissau":{"Cities":{"Bissau":[11.85,-15.58]}},"Guyana":{"Cities":{"Guyana":[6.8,-58.17]}},"Haiti":{"Cities":{"Port-au-Prince":[18.53,-72.33]}},"Honduras":{"Cities":{"Tegucigalpa":[14.1,-87.22]}},"Hong Kong":{"Cities":{"Hong Kong":[22.28,114.15]}},"Hungary":{"Cities":{"Budapest":[47.5,19.08]}},"Iceland":{"Cities":{"Reykjavik":[64.15,-21.85]}},"Indonesia":{"Cities":{"Jakarta":[-6.17,106.8],"Pontianak":[-0.03,109.33],"Makassar":[-5.12,119.4],"Jayapura":[-2.53,140.7]}},"Iran":{"Cities":{"Tehran":[35.67,51.43]}},"Iraq":{"Cities":{"Baghdad":[33.35,44.42]}},"Ireland":{"Cities":{"Dublin":[53.33,-6.25]}},"Isle of Man":{"Cities":{"Isle of Man":[54.15,-4.47]}},"Israel":{"Cities":{"Jerusalem":[31.78,35.22]}},"Italy":{"Cities":{"Rome":[41.9,12.48]}},"Jamaica":{"Cities":{"Jamaica":[17.97,-76.79]}},"Japan":{"Cities":{"Tokyo":[35.65,139.74]}},"Jersey":{"Cities":{"Jersey":[49.18,-2.11]}},"Jordan":{"Cities":{"Amman":[31.95,35.93]}},"Kazakhstan":{"Cities":{"Almaty":[43.25,76.95],"Qyzylorda":[44.8,65.47],"Qostanay":[53.2,63.62],"Aqtobe":[50.28,57.17],"Aqtau":[44.52,50.27],"Atyrau":[47.12,51.93],"Oral":[51.22,51.35]}},"Kenya":{"Cities":{"Nairobi":[-1.28,36.82]}},"Kiribati":{"Cities":{"Tarawa":[1.42,173.0],"Kanton":[-2.78,-171.72],"Kiritimati":[1.87,-157.33]}},"Korea (North)":{"Cities":{"Pyongyang":[39.02,125.75]}},"Korea (South)":{"Cities":{"Seoul":[37.55,126.97]}},"Kuwait":{"Cities":{"Kuwait":[29.33,47.98]}},"Kyrgyzstan":{"Cities":{"Bishkek":[42.9,74.6]}},"Laos":{"Cities":{"Vientiane":[17.97,102.6]}},"Latvia":{"Cities":{"Riga":[56.95,24.1]}},"Lebanon":{"Cities":{"Beirut":[33.88,35.5]}},"Lesotho":{"Cities":{"Maseru":[-29.47,27.5]}},"Liberia":{"Cities":{"Monrovia":[6.3,-10.78]}},"Libya":{"Cities":{"Tripoli":[32.9,13.18]}},"Liechtenstein":{"Cities":{"Vaduz":[47.15,9.52]}},"Lithuania":{"Cities":{"Vilnius":[54.68,25.32]}},"Luxembourg":{"Cities":{"Luxembourg":[49.6,6.15]}},"Macau":{"Cities":{"Macau":[22.2,113.54]}},"Madagascar":{"Cities":{"Antananarivo":[-18.92,47.52]}},"Malawi":{"Cities":{"Blantyre":[-15.78,35.0]}},"Malaysia":{"Cities":{"Kuala Lumpur":[3.17,101.7],"Kuching":[1.55,110.33]}},"Maldives":{"Cities":{"Maldives":[4.17,73.5]}},"Mali":{"Cities":{"Bamako":[12.65,-8.0]}},"Malta":{"Cities":{"Malta":[35.9,14.52]}},"Marshall Islands":{"Cities":{"Majuro":[7.15,171.2],"Kwajalein":[9.08,167.33]}},"Martinique":{"Cities":{"Martinique":[14.6,-61.08]}},"Mauritania":{"Cities":{"Nouakchott":[18.1,-15.95]}},"Mauritius":{"Cities":{"Mauritius":[-20.17,57.5]}},"Mayotte":{"Cities":{"Mayotte":[-12.78,45.23]}},"Mexico":{"Cities":{"Mexico City":[19.4,-99.15],"Cancun":[21.08,-86.77],"Merida":[20.97,-89.62],"Monterrey":[25.67,-100.32],"Matamoros":[25.83,-97.5],"Chihuahua":[28.63,-106.08],"Ciudad Juarez":[31.73,-106.48],"Ojinaga":[29.57,-104.42],"Mazatlan":[23.22,-106.42],"Bahia Banderas":[20.8,-105.25],"Hermosillo":[29.07,-110.97],"Tijuana":[32.53,-117.02]}},"Micronesia":{"Cities":{"Chuuk":[7.42,151.78],"Pohnpei":[6.97,158.22],"Kosrae":[5.32,162.98]}},"Moldova":{"Cities":{"Chisinau":[47.0,28.83]}},"Monaco":{"Cities":{"Monaco":[43.7,7.38]}},"Mongolia":{"Cities":{"Ulaanbaatar":[47.92,106.88],"Hovd":[48.02,91.65]}},"Montenegro":{"Cities":{"Podgorica":[42.43,19.27]}},"Montserrat":{"Cities":{"Montserrat":[16.72,-62.22]}},"Morocco":{"Cities":{"Casablanca":[33.65,-7.58]}},"Mozambique":{"Cities":{"Maputo":[-25.97,32.58]}},"Myanmar (Burma)":{"Cities":{"Yangon":[16.78,96.17]}},"Namibia":{"Cities":{"Windhoek":[-22.57,17.1]}},"Nauru":{"Cities":{"Nauru":[-0.52,166.92]}},"Nepal":{"Cities":{"Kathmandu":[27.72,85.32]}},"Netherlands":{"Cities":{"Amsterdam":[52.37,4.9]}},"New Caledonia":{"Cities":{"Noumea":[-22.27,166.45]}},"New Zealand":{"Cities":{"Auckland":[-36.87,174.77],"Chatham":[-43.95,-176.55]}},"Nicaragua":{"Cities":{"Managua":[12.15,-86.28]}},"Niger":{"Cities":{"Niamey":[13.52,2.12]}},"Nigeria":{"Cities":{"Lagos":[6.45,3.4]}},"Niue":{"Cities":{"Niue":[-19.02,-169.92]}},"Norfolk Island":{"Cities":{"Norfolk":[-29.05,167.97]}},"North Macedonia":{"Cities":{"Skopje":[41.98,21.43]}},"Northern Mariana Islands":{"Cities":{"Saipan":[15.2,145.75]}},"Norway":{"Cities":{"Oslo":[59.92,10.75]}},"Oman":{"Cities":{"Muscat":[23.6,58.58]}},"Pakistan":{"Cities":{"Karachi":[24.87,67.05]}},"Palau":{"Cities":{"Palau":[7.33,134.48]}},"Palestine":{"Cities":{"Gaza":[31.5,34.47],"Hebron":[31.53,35.09]}},"Panama":{"Cities":{"Panama":[8.97,-79.53]}},"Papua New Guinea":{"Cities":{"Port Moresby":[-9.5,147.17],"Bougainville":[-6.22,155.57]}},"Paraguay":{"Cities":{"Asuncion":[-25.27,-57.67]}},"Peru":{"Cities":{"Lima":[-12.05,-77.05]}},"Philippines":{"Cities":{"Manila":[14.59,120.97]}},"Pitcairn":{"Cities":{"Pitcairn":[-25.07,-130.08]}},"Poland":{"Cities":{"Warsaw":[52.25,21.0]}},"Portugal":{"Cities":{"Lisbon":[38.72,-9.13],"Madeira":[32.63,-16.9],"Azores":[37.73,-25.67]}},"Puerto Rico":{"Cities":{"Puerto Rico":[18.47,-66.11]}},"Qatar":{"Cities":{"Qatar":[25.28,51.53]}},"Romania":{"Cities":{"Bucharest":[44.43,26.1]}},"Russia":{"Cities":{"Kaliningrad":[54.72,20.5],"Moscow":[55.76,37.62],"Kirov":[58.6,49.65],"Volgograd":[48.73,44.42],"Astrakhan":[46.35,48.05],"Saratov":[51.57,46.03],"Ulyanovsk":[54.33,48.4],"Samara":[53.2,50.15],"Yekaterinburg":[56.85,60.6],"Omsk":[55.0,73.4],"Novosibirsk":[55.03,82.92],"Barnaul":[53.37,83.75],"Tomsk":[56.5,84.97],"Novokuznetsk":[53.75,87.12],"Krasnoyarsk":[56.02,92.83],"Irkutsk":[52.27,104.33],"Chita":[52.05,113.47],"Yakutsk":[62.0,129.67],"Khandyga":[62.66,135.55],"Vladivostok":[43.17,131.93],"Ust-Nera":[64.56,143.23],"Magadan":[59.57,150.8],"Sakhalin":[46.97,142.7],"Kamchatka":[53.02,158.65],"Anadyr":[64.75,177.48]}},"Rwanda":{"Cities":{"Kigali":[-1.95,30.07]}},"Réunion":{"Cities":{"Reunion":[-20.87,55.47]}},"Samoa (American)":{"Cities":{"Pago Pago":[-14.27,-170.7]}},"Samoa (western)":{"Cities":{"Apia":[-13.83,-171.73]}},"San Marino":{"Cities":{"San Marino":[43.92,12.47]}},"Sao Tome & Principe":{"Cities":{"Sao Tome":[0.33,6.73]}},"Saudi Arabia":{"Cities":{"Riyadh":[24.63,46.72]}},"Senegal":{"Cities":{"Dakar":[14.67,-17.43]}},"Serbia":{"Cities":{"Belgrade":[44.83,20.5]}},"Seychelles":{"Cities":{"Mahe":[-4.67,55.47]}},"Sierra Leone":{"Cities":{"Freetown":[8.5,-13.25]}},"Singapore":{"Cities":{"Singapore":[1.28,103.85]}},"Slovakia":{"Cities":{"Bratislava":[48.15,17.12]}},"Slovenia":{"Cities":{"Ljubljana":[46.05,14.52]}},"Solomon Islands":{"Cities":{"Guadalcanal":[-9.53,160.2]}},"Somalia":{"Cities":{"Mogadishu":[2.07,45.37]}},"South Africa":{"Cities":{"Johannesburg":[-26.25,28.0]}},"South Georgia & the South Sandwich Islands":{"Cities":{"South Georgia":[-54.27,-36.53]}},"South Sudan":{"Cities":{"Juba":[4.85,31.62]}},"Spain":{"Cities":{"Madrid":[40.4,-3.68],"Ceuta":[35.88,-5.32],"Canary":[28.1,-15.4]}},"Sri Lanka":{"Cities":{"Colombo":[6.93,79.85]}},"St Barthelemy":{"Cities":{"St Barthelemy":[17.88,-62.85]}},"St Helena":{"Cities":{"St Helena":[-15.92,-5.7]}},"St Kitts & Nevis":{"Cities":{"St Kitts":[17.3,-62.72]}},"St Lucia":{"Cities":{"St Lucia":[14.02,-61.0]}},"St Maarten (Dutch)":{"Cities":{"Lower Princes":[18.05,-63.05]}},"St Martin (French)":{"Cities":{"Marigot":[18.07,-63.08]}},"St Pierre & Miquelon":{"Cities":{"Miquelon":[47.05,-56.33]}},"St Vincent":{"Cities":{"St Vincent":[13.15,-61.23]}},"Sudan":{"Cities":{"Khartoum":[15.6,32.53]}},"Suriname":{"Cities":{"Paramaribo":[5.83,-55.17]}},"Sweden":{"Cities":{"Stockholm":[59.33,18.05]}},"Switzerland":{"Cities":{"Zurich":[47.38,8.53]}},"Syria":{"Cities":{"Damascus":[33.5,36.3]}},"Taiwan":{"Cities":{"Taipei":[25.05,121.5]}},"Tajikistan":{"Cities":{"Dushanbe":[38.58,68.8]}},"Tanzania":{"Cities":{"Dar es Salaam":[-6.8,39.28]}},"Thailand":{"Cities":{"Bangkok":[13.75,100.52]}},"Togo":{"Cities":{"Lome":[6.13,1.22]}},"Tokelau":{"Cities":{"Fakaofo":[-9.37,-171.23]}},"Tonga":{"Cities":{"Tongatapu":[-21.13,-175.2]}},"Trinidad & Tobago":{"Cities":{"Port of Spain":[10.65,-61.52]}},"Tunisia":{"Cities":{"Tunis":[36.8,10.18]}},"Turkey":{"Cities":{"Istanbul":[41.02,28.97]}},"Turkmenistan":{"Cities":{"Ashgabat":[37.95,58.38]}},"Turks & Caicos Is":{"Cities":{"Grand Turk":[21.47,-71.13]}},"Tuvalu":{"Cities":{"Funafuti":[-8.52,179.22]}},"US minor outlying islands":{"Cities":{"Midway":[28.22,-177.37],"Wake":[19.28,166.62]}},"Uganda":{"Cities":{"Kampala":[0.32,32.42]}},"Ukraine":{"Cities":{"Simferopol":[44.95,34.1],"Kyiv":[50.43,30.52]}},"United Arab Emirates":{"Cities":{"Dubai":[25.3,55.3]}},"Uruguay":{"Cities":{"Montevideo":[-34.91,-56.21]}},"Uzbekistan":{"Cities":{"Samarkand":[39.67,66.8],"Tashkent":[41.33,69.3]}},"Vanuatu":{"Cities":{"Efate":[-17.67,168.42]}},"Vatican City":{"Cities":{"Vatican":[41.9,12.45]}},"Venezuela":{"Cities":{"Caracas":[10.5,-66.93]}},"Vietnam":{"Cities":{"Ho Chi Minh":[10.75,106.67]}},"Virgin Islands (UK)":{"Cities":{"Tortola":[18.45,-64.62]}},"Virgin Islands (US)":{"Cities":{"St Thomas":[18.35,-64.93]}},"Wallis & Futuna":{"Cities":{"Wallis":[-13.3,-176.17]}},"Western Sahara":{"Cities":{"El Aaiun":[27.15,-13.2]}},"Yemen":{"Cities":{"Aden":[12.75,45.2]}},"Zambia":{"Cities":{"Lusaka":[-15.42,28.28]}},"Zimbabwe":{"Cities":{"Harare":[-17.83,31.05]}},"Åland Islands":{"Cities":{"Mariehamn":[60.1,19.95]}}}
+};
+let lat, lon;
+
+function fill(id, obj, chosen) {
+  $(id).innerHTML = "";
+  Object.keys(obj).forEach(k => $(id).add(new Option(k, k)));
+  if (obj[chosen]) $(id).value = chosen;
+}
+
+// Fill the three lists, then use and remember the chosen place
+function setPlace(country, state, district) {
+  fill("country", PLACES_LIST, country);
+  const states = PLACES_LIST[$("country").value];
+  fill("state", states, state);
+  const districts = states[$("state").value];
+  fill("district", districts, district);
+  [lat, lon] = districts[$("district").value];
+  try { localStorage.setItem("lagnamPlace", JSON.stringify([$("country").value, $("state").value, $("district").value])); } catch (e) {}
+  last = null;
+}
+let AYA = 23.853; // ayanamsa in the year 2000; Lahiri unless changed
+const RAD = Math.PI / 180;
+const $ = id => document.getElementById(id);
+
+// Lagnam (0 = Medam) at a given moment, using Lahiri ayanamsa
+function lagnam(ms, lat, lon) {
+  return Math.floor(ascendant(ms, lat, lon) / 30);
+}
+function ascendant(ms, lat, lon) {
+  const d = ms / 86400000 - 10957.5;                     // days since year 2000
+  const lst = (280.46061837 + 360.98564736629 * d + lon) * RAD;
+  const tilt = 23.4393 * RAD;
+  const asc = Math.atan2(Math.cos(lst),
+    -(Math.sin(lst) * Math.cos(tilt) + Math.tan(lat * RAD) * Math.sin(tilt))) / RAD;
+  const ayanamsa = AYA + 0.013969 * (d / 365.25);
+  return ((asc - ayanamsa) % 360 + 360) % 360;
+}
+
+// The moment the lagnam next changes
+function nextChange(ms, lat, lon) {
+  const now = lagnam(ms, lat, lon);
+  let a = ms, b = ms;
+  while (lagnam(b, lat, lon) === now && b - ms < 86400000) { a = b; b += 60000; }
+  while (b - a > 500) {
+    const m = (a + b) / 2;
+    if (lagnam(m, lat, lon) === now) a = m; else b = m;
+  }
+  return b;
+}
+
+// Kerala chart: [row, column] for Medam to Meenam. Meenam is top left, then clockwise.
+const PLACES = [[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[3,1],[2,1],[1,1]];
+const houses = PLACES.map(([row, col], i) => {
+  const box = document.createElement("div");
+  box.className = "house";
+  box.style.gridArea = row + " / " + col;
+  box.innerHTML = "<b>" + (i + 1) + "</b><span></span>";
+  $("chakra").appendChild(box);
+  return box;
+});
+
+// ---- Planet positions (Paul Schlyter's method), sidereal degrees ----
+const R = Math.PI / 180;
+const norm = a => ((a % 360) + 360) % 360;
+// N, i, w, a, e, M: value at day 0 and change per day
+const EL = {
+  me: [48.3313,3.24587e-5, 7.0047,5e-8, 29.1241,1.01444e-5, .387098,0, .205635,5.59e-10, 168.6562,4.0923344368],
+  ve: [76.6799,2.4659e-5, 3.3946,2.75e-8, 54.891,1.38374e-5, .72333,0, .006773,-1.302e-9, 48.0052,1.6021302244],
+  ma: [49.5574,2.11081e-5, 1.8497,-1.78e-8, 286.5016,2.92961e-5, 1.523688,0, .093405,2.516e-9, 18.6021,.5240207766],
+  ju: [100.4542,2.76854e-5, 1.303,-1.557e-7, 273.8777,1.64505e-5, 5.20256,0, .048498,4.469e-9, 19.895,.0830853001],
+  sa: [113.6634,2.3898e-5, 2.4886,-1.081e-7, 339.3939,2.97661e-5, 9.55475,0, .055546,-9.499e-9, 316.967,.0334442282],
+  mo: [125.1228,-.0529538083, 5.1454,0, 318.0634,.1643573223, 60.2666,0, .0549,0, 115.3654,13.0649929509]
+};
+function orbit(p, d) {
+  const [N, i, w, a, e, M] = [0,2,4,6,8,10].map(k => EL[p][k] + EL[p][k+1] * d);
+  let E = M * R;
+  for (let k = 0; k < 8; k++) E -= (E - e * Math.sin(E) - M * R) / (1 - e * Math.cos(E));
+  const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const u = Math.atan2(y, x) + w * R, r = Math.hypot(x, y), n = N * R, c = Math.cos(i * R);
+  const X = r * (Math.cos(n) * Math.cos(u) - Math.sin(n) * Math.sin(u) * c);
+  const Y = r * (Math.sin(n) * Math.cos(u) + Math.cos(n) * Math.sin(u) * c);
+  const Z = r * Math.sin(u) * Math.sin(i * R);
+  return { r, M: norm(M), lon: norm(Math.atan2(Y, X) / R), lat: Math.atan2(Z, Math.hypot(X, Y)) / R };
+}
+function positions(ms) {
+  const d = ms / 86400000 - 10956;
+  const w = 282.9404 + 4.70935e-5 * d, e = .016709 - 1.151e-9 * d, Ms = norm(356.047 + .9856002585 * d);
+  const E = Ms * R + e * Math.sin(Ms * R) * (1 + e * Math.cos(Ms * R));
+  const xv = Math.cos(E) - e, yv = Math.sqrt(1 - e * e) * Math.sin(E);
+  const sun = norm(Math.atan2(yv, xv) / R + w), rs = Math.hypot(xv, yv);
+  const out = { su: sun };
+  const s = x => Math.sin(x * R);
+  // Moon, with its main corrections
+  const m = orbit("mo", d), N = 125.1228 - .0529538083 * d;
+  const Mm = m.M, Lm = N + 318.0634 + .1643573223 * d + Mm, D = Lm - (Ms + w), F = Lm - N;
+  out.mo = m.lon - 1.274*s(Mm-2*D) + .658*s(2*D) - .186*s(Ms) - .059*s(2*Mm-2*D) - .057*s(Mm-2*D+Ms)
+    + .053*s(Mm+2*D) + .046*s(2*D-Ms) + .041*s(Mm-Ms) - .035*s(D) - .031*s(Mm+Ms) - .015*s(2*F-2*D) + .011*s(Mm-4*D);
+  const Mj = orbit("ju", d).M, Msa = orbit("sa", d).M;
+  for (const p of ["ma", "me", "ju", "ve", "sa"]) {
+    const o = orbit(p, d);
+    let l = o.lon;
+    if (p === "ju") l += -.332*s(2*Mj-5*Msa-67.6) - .056*s(2*Mj-2*Msa+21) + .042*s(3*Mj-5*Msa+21)
+      - .036*s(Mj-2*Msa) + .022*Math.cos((Mj-Msa)*R) + .023*s(2*Mj-3*Msa+52) - .016*s(Mj-5*Msa-69);
+    if (p === "sa") l += .812*s(2*Mj-5*Msa-67.6) - .229*Math.cos((2*Mj-4*Msa-2)*R) + .119*s(Mj-2*Msa-3)
+      + .046*s(2*Mj-6*Msa-69) + .014*s(Mj-3*Msa+32);
+    const h = o.r * Math.cos(o.lat * R);
+    out[p] = Math.atan2(h * s(l) + rs * s(sun), h * Math.cos(l * R) + rs * Math.cos(sun * R)) / R;
+  }
+  out.ra = 125.1228 - .0529538083 * d;   // mean Rahu
+  out.ke = out.ra + 180;
+  const aya = AYA + .013969 * ((ms / 86400000 - 10957.5) / 365.25);
+  for (const k in out) out[k] = norm(out[k] - aya);
+  return out;
+}
+
+// ---- ഗുളികൻ (മാന്ദി), Kerala method ----
+function sunUp(ms) {
+  const d = ms / 86400000 - 10957.5;
+  const l = (positions(ms).su + AYA + 0.013969 * d / 365.25) * R, tilt = 23.4393 * R;
+  const ra = Math.atan2(Math.sin(l) * Math.cos(tilt), Math.cos(l)), dec = Math.asin(Math.sin(l) * Math.sin(tilt));
+  const h = (280.46061837 + 360.98564736629 * d + lon) * R - ra;
+  return Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(h) > Math.sin(-0.833 * R);
+}
+// Nearest sunrise or sunset before (dir -1) or after (dir 1) a time
+function sunEvent(ms, dir) {
+  const up = sunUp(ms);
+  let a = ms, b = ms;
+  for (let i = 0; i < 300 && sunUp(b) === up; i++) { a = b; b += dir * 600000; }
+  while (Math.abs(b - a) > 1000) { const m = (a + b) / 2; if (sunUp(m) === up) a = m; else b = m; }
+  return b;
+}
+function gulikaTime(ms) {
+  const day = sunUp(ms), start = sunEvent(ms, -1), end = sunEvent(ms, 1);
+  const weekday = new Date(start + lon * 240000).getUTCDay(); // Sunday = 0
+  const nazhika = (day ? [26,22,18,14,10,6,2] : [10,6,2,26,22,18,14])[weekday];
+  return start + (end - start) * nazhika / 30;
+}
+
+// ---- പഞ്ചാംഗം and muhurtham ----
+const list = s => s.split(",");
+const P = {
+ en: { nak: list("Aswathi,Bharani,Karthika,Rohini,Makayiram,Thiruvathira,Punartham,Pooyam,Ayilyam,Makam,Pooram,Uthram,Atham,Chithira,Chothi,Visakham,Anizham,Thrikketta,Moolam,Pooradam,Uthradam,Thiruvonam,Avittam,Chathayam,Pooruruttathi,Uthrattathi,Revathi"),
+  tithi: list("Prathama,Dwitiya,Tritiya,Chaturthi,Panchami,Shashti,Saptami,Ashtami,Navami,Dasami,Ekadasi,Dwadasi,Trayodasi,Chaturdasi"),
+  full: "Pournami", dark: "Amavasi", paksha: ["Shukla","Krishna"],
+  day: list("Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"),
+  yoga: list("Vishkambha,Priti,Ayushman,Saubhagya,Shobhana,Atiganda,Sukarma,Dhriti,Shula,Ganda,Vriddhi,Dhruva,Vyaghata,Harshana,Vajra,Siddhi,Vyatipata,Variyan,Parigha,Shiva,Siddha,Sadhya,Shubha,Shukla,Brahma,Indra,Vaidhriti"),
+  karana: list("Bava,Balava,Kaulava,Taitila,Gara,Vanija,Vishti,Shakuni,Chatushpada,Naga,Kimstughna"),
+  head: list("Nakshatram,Thithi,Varam,Yogam,Karanam,Sunrise,Sunset,Abhijit muhurtham (good),Rahu kalam (avoid),Yamagandam (avoid),Gulika kalam"), till: "till", wed: "not used on Wednesday" },
+ ml: { nak: list("അശ്വതി,ഭരണി,കാർത്തിക,രോഹിണി,മകയിരം,തിരുവാതിര,പുണർതം,പൂയം,ആയില്യം,മകം,പൂരം,ഉത്രം,അത്തം,ചിത്തിര,ചോതി,വിശാഖം,അനിഴം,തൃക്കേട്ട,മൂലം,പൂരാടം,ഉത്രാടം,തിരുവോണം,അവിട്ടം,ചതയം,പൂരുരുട്ടാതി,ഉത്രട്ടാതി,രേവതി"),
+  tithi: list("പ്രഥമ,ദ്വിതീയ,തൃതീയ,ചതുർത്ഥി,പഞ്ചമി,ഷഷ്ഠി,സപ്തമി,അഷ്ടമി,നവമി,ദശമി,ഏകാദശി,ദ്വാദശി,ത്രയോദശി,ചതുർദശി"),
+  full: "പൗർണ്ണമി", dark: "അമാവാസി", paksha: ["വെളുത്തപക്ഷം","കറുത്തപക്ഷം"],
+  day: list("ഞായർ,തിങ്കൾ,ചൊവ്വ,ബുധൻ,വ്യാഴം,വെള്ളി,ശനി"),
+  yoga: list("വിഷ്കംഭം,പ്രീതി,ആയുഷ്മാൻ,സൗഭാഗ്യം,ശോഭനം,അതിഗണ്ഡം,സുകർമ്മം,ധൃതി,ശൂലം,ഗണ്ഡം,വൃദ്ധി,ധ്രുവം,വ്യാഘാതം,ഹർഷണം,വജ്രം,സിദ്ധി,വ്യതീപാതം,വരീയാൻ,പരിഘം,ശിവം,സിദ്ധം,സാദ്ധ്യം,ശുഭം,ശുക്ലം,ബ്രഹ്മം,ഐന്ദ്രം,വൈധൃതി"),
+  karana: list("സിംഹം,പുലി,പന്നി,കഴുത,ആന,പശു,വിഷ്ടി,പുള്ള്,നാൽക്കാലി,പാമ്പ്,പുഴു"),
+  head: list("നക്ഷത്രം,തിഥി,വാരം,യോഗം,കരണം,ഉദയം,അസ്തമയം,അഭിജിത് മുഹൂർത്തം (ശുഭം),രാഹുകാലം (ഒഴിവാക്കുക),യമഗണ്ഡം (ഒഴിവാക്കുക),ഗുളിക കാലം"), till: "വരെ", wed: "ബുധനാഴ്ച എടുക്കാറില്ല" }
+};
+const clock = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function drawPanchangam(now) {
+  const t = P[lang];
+  const nak = x => Math.floor(positions(x).mo / (360 / 27));
+  const half = x => { const q = positions(x); return Math.floor(norm(q.mo - q.su) / 6); };
+  const tithi = x => Math.floor(half(x) / 2);
+  const yoga = x => { const q = positions(x); return Math.floor(norm(q.su + q.mo) / (360 / 27)); };
+  // when the value of f next changes
+  const until = f => {
+    const v = f(now); let a = now, b = now;
+    while (f(b) === v && b - now < 2 * 86400000) { a = b; b += 1800000; }
+    while (b - a > 30000) { const m = (a + b) / 2; if (f(m) === v) a = m; else b = m; }
+    const other = new Date(b).toDateString() !== new Date(now).toDateString();
+    const when = (other ? new Date(b).toLocaleDateString([], { day: "numeric", month: "short" }) + " " : "") + clock(b);
+    return lang === "ml" ? when + " " + t.till : t.till + " " + when;
+  };
+  const noon = Date.parse(boxTime(now).slice(0, 10) + "T12:00Z") - lon * 240000;
+  const rise = sunEvent(noon, -1), set = sunEvent(noon, 1);
+  const wd = new Date(noon + lon * 240000).getUTCDay();
+  const part = n => { const len = (set - rise) / 8; return clock(rise + (n - 1) * len) + " – " + clock(rise + n * len); };
+  const m = (set - rise) / 15;
+  const ti = tithi(now), k = half(now);
+  const tName = ti === 14 ? t.full : ti === 29 ? t.dark : t.tithi[ti % 15] + " (" + t.paksha[ti < 15 ? 0 : 1] + ")";
+  const karana = k === 0 ? 10 : k >= 57 ? k - 50 : (k - 1) % 7;
+  const vals = [
+    t.nak[nak(now)] + "<br>" + until(nak),
+    tName + "<br>" + until(tithi),
+    t.day[new Date(now < sunEvent(noon, -1) ? noon - 86400000 + lon * 240000 : noon + lon * 240000).getUTCDay()],
+    t.yoga[yoga(now)] + "<br>" + until(yoga),
+    t.karana[karana] + "<br>" + until(half),
+    clock(rise), clock(set),
+    wd === 3 ? t.wed : clock(rise + 7 * m) + " – " + clock(rise + 8 * m),
+    part([8,2,7,5,6,4,3][wd]), part([5,4,3,2,1,7,6][wd]), part([7,6,5,4,3,2,1][wd])
+  ];
+  $("panch").innerHTML = vals.map((v, i) => `<tr><th>${t.head[i]}</th><td>${v}</td></tr>`).join("");
+
+  // Full day, 12:00 am to the next 12:00 am (phone's time zone)
+  const start = new Date(now).setHours(0, 0, 0, 0), end = start + 86400000;
+  const tithiName = i => i === 14 ? t.full : i === 29 ? t.dark : t.tithi[i % 15] + " (" + t.paksha[i < 15 ? 0 : 1] + ")";
+  const karanaName = i => t.karana[i === 0 ? 10 : i >= 57 ? i - 50 : (i - 1) % 7];
+  const spans = (f, name) => {
+    let from = start, v = f(start), rows = "";
+    for (let x = start; x < end;) {
+      const next = Math.min(x + 600000, end);
+      if (f(next) !== v) {
+        let lo = x, hi = next;
+        while (hi - lo > 30000) { const m = (lo + hi) / 2; if (f(m) === v) lo = m; else hi = m; }
+        rows += `<div><b>${name(v)}</b><br>${clock(from)} –<br>${clock(hi)}</div>`;
+        from = x = hi; v = f(hi);
+      } else x = next;
+    }
+    return rows + `<div><b>${name(v)}</b><br>${clock(from)} –<br>${clock(end)}</div>`;
+  };
+  const hora = x => horaAt(x).lord;
+  const block = (head, rows) => `<section><h4>${head}</h4>${rows}</section>`;
+  $("blocks").innerHTML =
+    block(t.head[0], spans(nak, i => t.nak[i])) +
+    block(t.head[1], spans(tithi, tithiName)) +
+    block(t.head[3], spans(yoga, i => t.yoga[i])) +
+    block(t.head[4], spans(half, karanaName)) +
+    block(lang === "ml" ? "ലഗ്നം" : "Lagnam", spans(x => lagnam(x, lat, lon), i => (lang === "ml" ? ML_NAMES : NAMES)[i]));
+  $("horaList").innerHTML = block(PAGES[lang][5], spans(hora, i => FULL[lang][i]));
+}
+
+// ---- ദശ and അപഹാരം (Vimshottari) ----
+const D_LORD = [9, 6, 1, 2, 3, 8, 5, 7, 4];              // Ketu ... Mercury, positions in FULL
+const D_YEARS = [7, 20, 6, 10, 7, 18, 16, 19, 17];
+const YEAR = 365.25 * 86400000;
+const day = ms => new Date(ms).toLocaleDateString("en-GB");
+function drawDasha() {
+  const ml = lang === "ml";
+  $("birthLabel").textContent = ml ? "ജനന തീയതിയും സമയവും" : "Birth date and time";
+  const birth = new Date($("birth").value).getTime();
+  $("jsBirth").textContent = Number.isNaN(birth) ? "" : jyothisha(birth);
+  if (Number.isNaN(birth)) { $("dasha").innerHTML = ""; return; }
+  const moon = positions(birth).mo / (360 / 27), star = Math.floor(moon);
+  let start = birth - (moon - star) * D_YEARS[star % 9] * YEAR;
+  let html = `<p>${ml ? "ജന്മനക്ഷത്രം" : "Janma nakshatram"}: <b>${P[lang].nak[star]}</b></p>`;
+  const now = Date.now();
+  for (let i = 0; i < 9; i++) {
+    const d = (star + i) % 9, end = start + D_YEARS[d] * YEAR;
+    let rows = "", from = start;
+    for (let j = 0; j < 9; j++) {
+      const b = (d + j) % 9, to = from + D_YEARS[d] * D_YEARS[b] / 120 * YEAR;
+      if (to > birth) {
+        const cur = now >= from && now < to ? ' style="background:#e0a526;color:#12343b"' : "";
+        rows += `<tr${cur}><td>${FULL[lang][D_LORD[b]]}</td><td>${day(Math.max(from, birth))} – ${day(to)}</td></tr>`;
+      }
+      from = to;
+    }
+    html += `<details${now >= start && now < end ? " open" : ""}><summary style="padding:10px">` +
+      `<b>${FULL[lang][D_LORD[d]]} ${ml ? "ദശ" : "dasha"}</b>: ${day(Math.max(start, birth))} – ${day(end)}</summary><table>${rows}</table></details>`;
+    start = end;
+  }
+  $("dasha").innerHTML = html;
+}
+
+// ---- Saved horoscopes (kept only on this phone) ----
+function readSaved() {
+  try { return JSON.parse(localStorage.getItem("lagnamJathakam")) || []; } catch (e) { return []; }
+}
+function writeSaved(items) {
+  try { localStorage.setItem("lagnamJathakam", JSON.stringify(items)); return true; } catch (e) { return false; }
+}
+const say = (en, ml) => { $("saveMsg").textContent = lang === "ml" ? ml : en; };
+function showSaved() {
+  const ml = lang === "ml";
+  $("who").placeholder = ml ? "പേര്" : "Name";
+  $("save").textContent = ml ? "സേവ്" : "Save";
+  $("open").textContent = ml ? "തുറക്കുക" : "Open";
+  $("del").textContent = ml ? "ഡിലീറ്റ്" : "Delete";
+  const chosen = $("savedList").value;
+  $("savedList").innerHTML = "";
+  readSaved().forEach(h => $("savedList").add(new Option(h.name, h.name)));
+  if (readSaved().some(h => h.name === chosen)) $("savedList").value = chosen;
+}
+
+// ---- Hora: one calculation for the box and the list ----
+let periods = [], periodKey = "";
+// The day (sunrise to sunset) or night containing x
+function period(x) {
+  const key = lat + "," + lon + "," + AYA;
+  if (key !== periodKey || periods.length > 20) { periods = []; periodKey = key; }
+  let p = periods.find(q => x >= q.start && x < q.end);
+  if (!p) { p = { up: sunUp(x), start: sunEvent(x, -1), end: sunEvent(x, 1) }; periods.push(p); }
+  return p;
+}
+// Day and night are each split into 12 equal horas
+function horaAt(x) {
+  const p = period(x);
+  const rise = p.up ? p.start : period(p.start - 60000).start;
+  const len = (p.end - p.start) / 12, i = Math.min(11, Math.floor((x - p.start) / len));
+  const from = p.start + i * len, n = i + (p.up ? 0 : 12);
+  const d = new Date(rise + lon * 240000).getUTCDay();
+  return { lord: [1, 6, 4, 2, 7, 5, 3][([0, 3, 6, 2, 5, 1, 4][d] + n) % 7], from, end: from + len };
+}
+
+// ---- Current hora (always the present moment) ----
+let cur = null; // kept until this hora ends or the place changes
+function drawHoraNow() {
+  const now = Date.now(), ml = lang === "ml", key = lat + "," + lon;
+  if (!cur || cur.key !== key || now >= cur.end || now < cur.from) cur = { key, ...horaAt(now) };
+  const left = Math.ceil((cur.end - now) / 1000), pad = x => String(x).padStart(2, "0");
+  $("horaNow").innerHTML = `${ml ? "ഇപ്പോഴത്തെ ഹോര" : "Current hora"}<br><b style="font-size:2rem">${FULL[lang][cur.lord]}</b><br>` +
+    `${clock(cur.from)} – ${clock(cur.end)}<br>${ml ? "ദൈർഘ്യം" : "Duration"}: ${Math.round((cur.end - cur.from) / 60000)} ${ml ? "മിനിറ്റ്" : "minutes"}<br>` +
+    `${ml ? "ബാക്കി" : "Time left"}: <b>${pad(Math.floor(left / 60))}:${pad(left % 60)}</b>`;
+}
+setInterval(() => { if (page === 5) drawHoraNow(); }, 1000);
+
+// Traditional time: 1 nazhika = 24 minutes = 60 vinazhika, counted from sunrise
+let nz = null;
+function drawNazhika() {
+  const now = Date.now(), ml = lang === "ml", key = lat + "," + lon;
+  if (!nz || nz.key !== key || now >= nz.next || now < nz.rise) {
+    let rise = sunEvent(now, -1);
+    if (!sunUp(now)) rise = sunEvent(rise - 60000, -1);
+    const set = sunEvent(rise + 60000, 1);
+    nz = { key, rise, set, next: sunEvent(set + 60000, 1) };
+  }
+  const text = ms => {
+    const v = Math.floor(ms / 24000); // one vinazhika = 24 seconds
+    return `${Math.floor(v / 60)} ${ml ? "നാഴിക" : "nazhika"} ${v % 60} ${ml ? "വിനാഴിക" : "vinazhika"}`;
+  };
+  $("nazhika").innerHTML = `${ml ? "ഉദയാൽപ്പരം" : "Since sunrise"}<br><b style="font-size:1.4rem">${text(now - nz.rise)}</b><br>` +
+    `${ml ? "ദിനമാനം" : "Day length"}: ${text(nz.set - nz.rise)}<br>${ml ? "രാത്രിമാനം" : "Night length"}: ${text(nz.next - nz.set)}`;
+}
+setInterval(() => { if (page === 3) drawNazhika(); }, 1000);
+
+// Live clock on the panchangam page (phone's time)
+function drawClock() {
+  $("liveClock").textContent = new Date().toLocaleTimeString("en-IN",
+    { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase();
+}
+setInterval(() => { if (page === 3) drawClock(); }, 1000);
+
+// ---- My Note: up to 3 pages, kept on this phone ----
+let notes = [""], noteNo = 0, noteAsked = false;
+let photos = []; // one per page, same order as notes
+try { photos = JSON.parse(localStorage.getItem("lagnamPhotos")) || []; } catch (e) {}
+
+function savePhotos() {
+  try { localStorage.setItem("lagnamPhotos", JSON.stringify(photos)); $("noteMsg").textContent = ""; }
+  catch (e) { $("noteMsg").textContent = lang === "ml" ? "ഫോട്ടോ സേവ് ചെയ്യാനായില്ല." : "Could not save the photo."; }
+}
+
+function showPhoto() {
+  const data = photos[noteNo] || "";
+  $("photoLabel").textContent = lang === "ml" ? "ഫോട്ടോ:" : "Photo:";
+  $("noPhoto").textContent = lang === "ml" ? "ഫോട്ടോ നീക്കുക" : "Remove photo";
+  $("photoIn").value = "";
+  if (data) $("photo").src = data;
+  $("photo").hidden = $("noPhoto").hidden = !data;
+}
+try {
+  const n = JSON.parse(localStorage.getItem("lagnamNotes"));
+  if (Array.isArray(n) && n.length) notes = n.slice(0, 3);
+} catch (e) {}
+function saveNotes() {
+  try { localStorage.setItem("lagnamNotes", JSON.stringify(notes)); $("noteMsg").textContent = ""; }
+  catch (e) { $("noteMsg").textContent = lang === "ml" ? "സേവ് ചെയ്യാനായില്ല." : "Could not save."; }
+}
+function drawNotes() {
+  const ml = lang === "ml";
+  $("noteTabs").innerHTML = "";
+  notes.forEach((_, i) => {
+    const b = document.createElement("button");
+    b.textContent = (ml ? "പേജ് " : "Page ") + (i + 1);
+    b.style.cssText = "margin:0 4px;padding:8px 14px;font-size:1rem" + (i === noteNo ? "" : ";background:#f2e8cf");
+    b.onclick = () => { noteNo = i; noteAsked = false; drawNotes(); };
+    $("noteTabs").appendChild(b);
+  });
+  $("note").value = notes[noteNo];
+  showPhoto();
+  $("note").placeholder = ml ? "ഇവിടെ എഴുതുക..." : "Write here...";
+  $("addNote").textContent = ml ? "+ പുതിയ പേജ്" : "+ Add page";
+  $("addNote").disabled = notes.length >= 3;
+  $("delNote").textContent = ml ? "പേജ് ഡിലീറ്റ്" : "Delete page";
+  $("noteMsg").textContent = "";
+}
+
+// ---- 12-month prediction from a saved horoscope ----
+const TXT = {
+  // meaning of each dasha/apaharam lord, keyed by position in FULL
+  lord: { 1: ["authority, father and position", "അധികാരം, പിതാവ്, സ്ഥാനമാനം"], 2: ["mind, home and travel", "മനസ്സ്, വീട്, യാത്ര"],
+          3: ["energy, property and siblings", "ഊർജ്ജം, ഭൂമി, സഹോദരങ്ങൾ"], 4: ["study, business and communication", "പഠനം, വ്യാപാരം, ആശയവിനിമയം"],
+          5: ["growth, children and guidance", "അഭിവൃദ്ധി, സന്താനം, ഗുരുകടാക്ഷം"], 6: ["marriage, comforts and arts", "വിവാഹം, സുഖം, കല"],
+          7: ["work, duty and patience", "ജോലി, കടമ, ക്ഷമ"], 8: ["sudden changes and foreign links", "പെട്ടെന്നുള്ള മാറ്റങ്ങൾ, വിദേശ ബന്ധം"],
+          9: ["spiritual interest and letting go", "ആത്മീയത, വിരക്തി"] },
+  // [planet, good houses from the Moon, good text, careful text]
+  area: [
+    ["su", [3,6,10,11], ["Work and position: support is likely.", "തൊഴിൽ, സ്ഥാനം: അനുകൂലം."], ["Work and position: avoid disputes with seniors.", "തൊഴിൽ: മേലധികാരികളുമായി തർക്കം ഒഴിവാക്കുക."]],
+    ["ma", [3,6,11], ["Effort: courage and progress.", "പരിശ്രമം: ധൈര്യവും പുരോഗതിയും."], ["Effort: do not rush; drive carefully.", "ധൃതി ഒഴിവാക്കുക; വാഹനം ശ്രദ്ധിച്ച് ഓടിക്കുക."]],
+    ["ve", [1,2,3,4,5,8,9,11,12], ["Family and comforts: pleasant.", "കുടുംബം, സുഖം: സന്തോഷകരം."], ["Family and comforts: speak gently.", "കുടുംബം: സംസാരത്തിൽ സൗമ്യത വേണം."]],
+    ["ju", [2,5,7,9,11], ["Money and good events: favourable.", "ധനം, ശുഭകാര്യങ്ങൾ: അനുകൂലം."], ["Money: spend with care.", "ധനം: ചെലവ് നിയന്ത്രിക്കുക."]],
+    ["sa", [3,6,11], ["Long-term work: steady results.", "ദീർഘകാല കാര്യങ്ങൾ: സ്ഥിര ഫലം."], ["Long-term work: delays; stay patient.", "കാര്യങ്ങൾക്ക് താമസം; ക്ഷമിക്കുക."]]
+  ]
+};
+// Text for each apaharam lord: [strong, good for effort, needs care], each [English, Malayalam]
+const APA = {};
+[[1, "position and recognition", "പദവിയും അംഗീകാരവും"], [2, "peace of mind and home", "മനസ്സമാധാനവും ഗൃഹകാര്യവും"],
+ [3, "property and bold work", "ഭൂമിയും ധീരമായ പ്രവർത്തനവും"], [4, "study, trade and documents", "പഠനം, വ്യാപാരം, രേഖകൾ"],
+ [5, "growth and auspicious events", "അഭിവൃദ്ധിയും ശുഭകാര്യങ്ങളും"], [6, "marriage and comforts", "വിവാഹവും സുഖസൗകര്യങ്ങളും"],
+ [7, "work and responsibility", "ജോലിയും ഉത്തരവാദിത്തവും"], [8, "change, travel and foreign matters", "മാറ്റം, യാത്ര, വിദേശകാര്യം"],
+ [9, "spiritual life and simplicity", "ആത്മീയതയും ലാളിത്യവും"]].forEach(([g, en, ml]) => {
+  APA[g] = [
+    [`A favourable period for ${en}. Good chances to move forward.`, `${ml} എന്നിവയ്ക്ക് അനുകൂല കാലം. മുന്നേറാൻ നല്ല അവസരങ്ങൾ.`],
+    [`Effort brings results in ${en}. Keep working steadily.`, `${ml} എന്നിവയിൽ പരിശ്രമത്തിന് ഫലം ലഭിക്കും. സ്ഥിരമായി പ്രവർത്തിക്കുക.`],
+    [`Delays are possible in ${en}. Be patient and avoid hasty decisions.`, `${ml} എന്നിവയിൽ താമസം വരാം. ക്ഷമിക്കുക; ധൃതിപിടിച്ച തീരുമാനങ്ങൾ ഒഴിവാക്കുക.`]
+  ];
+});
+function dashaAt(birth, t) {
+  const moon = positions(birth).mo / (360 / 27), star = Math.floor(moon);
+  let from = birth - (moon - star) * D_YEARS[star % 9] * YEAR;
+  for (let i = 0; i < 18; i++) {
+    const d = (star + i) % 9, end = from + D_YEARS[d] * YEAR;
+    if (t < end) {
+      for (let j = 0; j < 9; j++) {
+        const b = (d + j) % 9;
+        from += D_YEARS[d] * D_YEARS[b] / 120 * YEAR;
+        if (t < from) return [D_LORD[d], D_LORD[b]];
+      }
+    }
+    from = end;
+  }
+  return null;
+}
+function drawPrediction() {
+  const ml = lang === "ml", L = ml ? 1 : 0, names = ml ? ML_NAMES : NAMES, items = readSaved();
+  const chosen = $("myRasi").value;
+  $("myRasi").innerHTML = "";
+  items.forEach(h => $("myRasi").add(new Option(h.name, h.name)));
+  if (items.some(h => h.name === chosen)) $("myRasi").value = chosen;
+  $("rasiLabel").textContent = ml ? "ജാതകം:" : "Horoscope:";
+  const h = items.find(x => x.name === $("myRasi").value) || items[0];
+  if (!h) {
+    $("predict").textContent = ml ? "ആദ്യം ദശ-അപഹാരം പേജിൽ ജാതകം സേവ് ചെയ്യുക." : "First save a horoscope on the Dasha page.";
+    return;
+  }
+  const birth = new Date(h.birth).getTime();
+  const [c, st, d] = h.place, [la, lo] = h.lat ? [Number(h.lat), Number(h.lon)] : ((PLACES_LIST[c] || {})[st] || {})[d] || [lat, lon];
+  const born = positions(birth), moon = Math.floor(born.mo / 30);
+  const lagna = Math.floor(ascendant(birth, la, lo) / 30);
+  let html = `<p>${ml ? "ലഗ്നം" : "Lagnam"}: <b>${names[lagna]}</b> · ${ml ? "കൂറ്" : "Moon sign"}: <b>${names[moon]}</b> · ` +
+    `${ml ? "നക്ഷത്രം" : "Star"}: <b>${P[lang].nak[Math.floor(born.mo / (360 / 27))]}</b></p>`;
+  // One block for each apaharam running in the next 12 months
+  const now = Date.now(), end = now + YEAR, star = Math.floor(born.mo / (360 / 27));
+  const KEY = ["", "su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke"];
+  let start = birth - (born.mo / (360 / 27) - star) * D_YEARS[star % 9] * YEAR;
+  let shown = 0;
+  html += `<p><b>${ml ? "നിങ്ങളുടെ " + P.ml.nak[star] + " നക്ഷത്രത്തിന് ഈ വർഷം എന്താണ് കരുതിവച്ചിരിക്കുന്നത്?" : "What does this year hold for your " + P.en.nak[star] + " star?"}</b></p>`;
+  for (let n = 0; n < 18; n++) {
+    const d = (star + n) % 9;
+    let from = start;
+    for (let k = 0; k < 9; k++) {
+      const b = (d + k) % 9, to = from + D_YEARS[d] * D_YEARS[b] / 120 * YEAR, g = D_LORD[b];
+      if (to > now && from < end && !shown++) {
+        const house = (Math.floor(born[KEY[g]] / 30) - lagna + 12) % 12 + 1;
+        const tone = [1, 4, 5, 7, 9, 10].includes(house) ? 0 : [2, 3, 11].includes(house) ? 1 : 2;
+        html += `<h3>${FULL[lang][D_LORD[d]]} ${ml ? "ദശ" : "dasha"} – ${FULL[lang][g]} ${ml ? "അപഹാരം" : "apaharam"}</h3>` +
+          `<p><b>${day(from)} – ${day(to)}</b></p><p>${APA[g][tone][L]}</p>`;
+      }
+      from = to;
+    }
+    start = from;
+    if (start >= end) break;
+  }
+  html += `<p>🔒 ${ml ? "വിവാഹം, തൊഴിൽ, ധനം, കുടുംബം — വിശദമായ ഫലത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക." : "Marriage, career, money, family: consult a jyotsyan for the detailed reading."}</p>`;
+  $("predict").innerHTML = html + `<p><small>${ml ? "ഇത് ദശയും ഗോചരവും അടിസ്ഥാനമാക്കിയ പൊതു സൂചന മാത്രം." : "A general guide from dasha and transits only."}</small></p>`;
+}
+
+// ---- കൊല്ലവർഷം: the solar Malayalam calendar ----
+const MONTHS_EN = NAMES, MONTHS_ML = ML_NAMES;
+// ---- Five limbs at a given moment (numbers from 0) ----
+function limbs(x) {
+  const q = positions(x), gap = norm(q.mo - q.su), half = Math.floor(gap / 6);
+  return { nak: Math.floor(q.mo / (360 / 27)), tithi: Math.floor(gap / 12), half,
+    karana: half === 0 ? 10 : half >= 57 ? half - 50 : (half - 1) % 7,
+    yoga: Math.floor(norm(q.su + q.mo) / (360 / 27)) };
+}
+const tithiText = i => { const t = P[lang]; return i === 14 ? t.full : i === 29 ? t.dark : t.tithi[i % 15] + " (" + t.paksha[i < 15 ? 0 : 1] + ")"; };
+// sunrise and sunset of the picked calendar date, and its weekday
+function dayOf(now) {
+  const noon = new Date(now).setHours(12, 0, 0, 0);
+  return { rise: sunEvent(noon, -1), set: sunEvent(noon, 1), wd: new Date(noon).getDay() };
+}
+
+// ---- പഞ്ചാംഗശുദ്ധി: general rules for an auspicious time ----
+function drawShuddhi(now) {
+  const ml = lang === "ml", t = P[lang], x = limbs(now);
+  let { rise, wd } = dayOf(now);
+  if (now < rise) wd = (wd + 6) % 7; // the weekday changes at sunrise
+  const checks = [
+    [t.head[2], t.day[wd], [1, 3, 4, 5].includes(wd)],
+    [t.head[1], tithiText(x.tithi), ![3, 7, 8, 13].includes(x.tithi % 15) && x.tithi !== 29],
+    [t.head[0], t.nak[x.nak], has("0,3,4,6,7,11,12,13,14,16,18,20,21,22,23,25,26", x.nak)],
+    [t.head[3], t.yoga[x.yoga], !has("0,5,8,9,12,14,16,18,26", x.yoga)],
+    [t.head[4], t.karana[x.karana], x.karana < 6]
+  ];
+  const good = checks.filter(c => c[2]).length;
+  $("shuddhi").innerHTML = `<p>${new Date(now).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p><table>` +
+    checks.map(([h, v, ok]) => `<tr><th>${h}</th><td>${v}</td><td>${ok ? "✅" : "❌"}</td></tr>`).join("") +
+    `</table><h2>${good} / 5 ${good === 5 ? (ml ? "പഞ്ചാംഗശുദ്ധി ഉണ്ട്" : "Panchanga shuddhi present") : (ml ? "പൂർണ്ണ ശുദ്ധി ഇല്ല" : "Not fully pure")}</h2>` +
+    `<p><small>${ml ? "പൊതു നിയമങ്ങൾ മാത്രം. മുഹൂർത്തത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക." : "General rules only. Consult a jyotsyan for a muhurtham."}</small></p>`;
+}
+
+// ---- ദിവസ പഞ്ചാംഗം: one sheet for the day ----
+// ജ്യോതിഷ സമയം: time from the last sunrise in nazhika and vinazhika
+function jyothisha(ms) {
+  const d = period(ms);
+  const rise = d.up ? d.start : period(d.start - 60000).start;
+  const v = Math.floor((ms - rise) / 24000), ml = lang === "ml";
+  return `${ml ? "ജ്യോതിഷ സമയം: ഉദയാൽപ്പരം" : "Jyothisha samayam: after sunrise"} ` +
+    `${Math.floor(v / 60)} ${ml ? "നാഴിക" : "nazhika"} ${v % 60} ${ml ? "വിനാഴിക" : "vinazhika"}`;
+}
+// the saved list above the date box
+function showChartSaved() {
+  const chosen = $("chartSaved").value, items = readSaved();
+  $("chartSaved").innerHTML = "";
+  $("chartSaved").add(new Option(lang === "ml" ? "സേവ് ചെയ്ത ജാതകം..." : "Saved horoscope...", ""));
+  items.forEach(h => $("chartSaved").add(new Option(h.name, h.name)));
+  const h = items.find(x => x.name === chosen);
+  // show the name only while its birth time is the one on screen
+  $("chartSaved").value = h && picked === new Date(h.birth).getTime() ? chosen : "";
+}
+
+function drawDivasa(now) {
+  const ml = lang === "ml", t = P[lang], { rise, set, wd } = dayOf(now);
+  // Malayalam date: the sign at 3/5 of daytime decides the month
+  const signOn = back => {
+    const d = dayOf(rise - back * 86400000 + 3600000);
+    return Math.floor(positions(d.rise + (d.set - d.rise) * 0.6).su / 30);
+  };
+  const month = signOn(0);
+  let date = 1;
+  while (date < 33 && signOn(date) === month) date++;
+  const g = new Date(rise), year = g.getFullYear() - (g.getMonth() >= 7 && month >= 4 && month <= 8 ? 824 : 825);
+  const x = limbs(rise);
+  const ends = (key, name) => {
+    let a = rise, b = rise;
+    while (limbs(b)[key] === x[key] && b - rise < 2 * 86400000) { a = b; b += 1800000; }
+    while (b - a > 30000) { const m = (a + b) / 2; if (limbs(m)[key] === x[key]) a = m; else b = m; }
+    const v = Math.floor((b - rise) / 24000);
+    return `<b>${name}</b><br>${Math.floor(v / 60)} ${ml ? "നാഴിക" : "nazhika"} ${v % 60} ${ml ? "വിനാഴിക" : "vinazhika"}<br>` +
+      `${new Date(b).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}`;
+  };
+  const part = n => { const len = (set - rise) / 8; return clock(rise + (n - 1) * len) + " – " + clock(rise + n * len); };
+  const rows = [
+    [t.head[2], t.day[wd]], [t.head[5], clock(rise)], [t.head[6], clock(set)],
+    [t.head[0], ends("nak", t.nak[x.nak])], [t.head[1], ends("tithi", tithiText(x.tithi))],
+    [t.head[3], ends("yoga", t.yoga[x.yoga])], [t.head[4], ends("half", t.karana[x.karana])],
+    [t.head[8], part([8, 2, 7, 5, 6, 4, 3][wd])], [t.head[9], part([5, 4, 3, 2, 1, 7, 6][wd])],
+    [t.head[10], part([7, 6, 5, 4, 3, 2, 1][wd])]
+  ];
+  $("divasa").innerHTML = `<h2>${(ml ? ML_NAMES : NAMES)[month]} ${date}, ${year}</h2>` +
+    `<p>${g.toLocaleDateString("en-GB", { dateStyle: "long" })}</p><table>` +
+    rows.map(([h, v]) => `<tr><th>${h}</th><td>${v}</td></tr>`).join("") + "</table>";
+}
+
+function drawCalendar(now) {
+  const ml = lang === "ml", base = new Date(now);
+  base.setHours(12, 0, 0, 0);
+  const shift = n => { const d = new Date(base); d.setDate(d.getDate() + n); return d; };
+  // Kerala rule: the sign at 3/5 of the daytime decides the day's month
+  const signOn = d => {
+    const rise = sunEvent(d.getTime(), -1), set = sunEvent(d.getTime(), 1);
+    return Math.floor(positions(rise + (set - rise) * 0.6).su / 30);
+  };
+  const month = signOn(base);
+  let first = 0, last = 0;
+  while (first > -33 && signOn(shift(first - 1)) === month) first--;
+  while (last < 33 && signOn(shift(last + 1)) === month) last++;
+  const year = base.getFullYear() - (base.getMonth() >= 7 && month >= 4 && month <= 8 ? 824 : 825);
+  let rows = "";
+  for (let n = first; n <= last; n++) {
+    const d = shift(n), star = Math.floor(positions(sunEvent(d.getTime(), -1)).mo / (360 / 27));
+    rows += `<tr${n === 0 ? ' style="background:#e0a526;color:#12343b"' : ""}><td><b>${n - first + 1}</b></td>` +
+      `<td>${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", weekday: "short" })}</td><td>${P[lang].nak[star]}</td></tr>`;
+  }
+  $("cal").innerHTML = `<h2>${(ml ? MONTHS_ML : MONTHS_EN)[month]} ${year}</h2><p>${ml ? "കൊല്ലവർഷം" : "Kollavarsham"}</p><table>${rows}</table>`;
+}
+
+// ---- വിവാഹ പൊരുത്തം: the ten poruthams from birth star and Moon sign ----
+const has = (list, x) => list.split(",").map(Number).includes(x);
+function porutham(g, b, gr, br) {
+  const count = (b - g + 27) % 27 + 1, rCount = (br - gr + 12) % 12 + 1;
+  const gana = x => has("0,4,6,7,12,14,16,21,26", x) ? 0 : has("1,3,5,10,11,19,20,24,25", x) ? 1 : 2;
+  const animal = [0,1,2,3,3,4,5,2,5,6,6,7,8,9,8,9,10,10,4,11,12,11,13,0,13,7,1];
+  const enemies = ["7-9","1-13","0-8","4-10","5-6","3-12","2-11"];
+  const pair = [animal[g], animal[b]].sort((x, y) => x - y).join("-");
+  const lord = [2,5,3,1,0,3,5,2,4,6,6,4]; // Sun=0 Moon Mars Mercury Jupiter Venus Saturn
+  const foes = [[5,6],[],[3],[1],[3,5],[0,1],[0,1,2]];
+  const vasya = ["4,7","3,6","5","7,8","6","2,11","9,5","3","11","0,10","0","9"];
+  const rajju = x => [0,1,2,3,4,3,2,1,0][x % 9];
+  const vedha = ["0-17","1-16","2-15","3-14","5-21","6-20","7-19","8-18","9-26","10-25","11-24","12-23","4-13","4-22","13-22"];
+  const stars = [g, b].sort((x, y) => x - y).join("-");
+  return [
+    ["Dinam", "ദിനം", has("0,2,4,6,8", count % 9)],
+    ["Ganam", "ഗണം", gana(g) === gana(b) || (gana(b) === 0 && gana(g) === 1)],
+    ["Mahendram", "മാഹേന്ദ്രം", has("4,7,10,13,16,19,22,25", count)],
+    ["Sthree deergham", "സ്ത്രീദീർഘം", count > 13],
+    ["Yoni", "യോനി", !enemies.includes(pair)],
+    ["Rasi", "രാശി", rCount === 1 || rCount > 6],
+    ["Rasyadhipathi", "രാശ്യാധിപതി", !foes[lord[gr]].includes(lord[br]) && !foes[lord[br]].includes(lord[gr])],
+    ["Vasyam", "വശ്യം", has(vasya[gr], br)],
+    ["Rajju", "രജ്ജു", rajju(g) !== rajju(b)],
+    ["Vedham", "വേധം", !vedha.includes(stars)]
+  ];
+}
+// Papasamyam points by house, the same from Lagnam, Moon and Venus
+const PAPA_POINTS = { 1: 1.25, 2: 0.25, 4: 0.75, 7: 1, 8: 1.5, 12: 0.5 };
+const papaRows = (signs, bases) => signs.map(x => bases.map(b => PAPA_POINTS[(x - b + 12) % 12 + 1] || 0));
+
+function drawMatch() {
+  const ml = lang === "ml";
+  $("girlLabel").textContent = ml ? "വധുവിന്റെ ജനന തീയതിയും സമയവും" : "Bride's birth date and time";
+  $("boyLabel").textContent = ml ? "വരന്റെ ജനന തീയതിയും സമയവും" : "Groom's birth date and time";
+  const saved = readSaved();
+  // A saved horoscope keeps its own birth place while its time is unchanged
+  const placeFor = id => {
+    const h = saved.find(x => x.name === $(id + "Saved").value && x.birth === $(id).value);
+    const at = h && (((PLACES_LIST[h.place[0]] || {})[h.place[1]] || {})[h.place[2]]);
+    return h && h.lat ? [Number(h.lat), Number(h.lon)] : at || [lat, lon];
+  };
+  ["girlSaved", "boySaved"].forEach(id => {
+    const chosen = $(id).value;
+    $(id).innerHTML = "";
+    $(id).add(new Option(ml ? "സേവ് ചെയ്ത ജാതകം..." : "Saved horoscope...", ""));
+    saved.forEach(h => $(id).add(new Option(h.name, h.name)));
+    $(id).value = saved.some(h => h.name === chosen) ? chosen : "";
+  });
+  const g = new Date($("girl").value).getTime(), b = new Date($("boy").value).getTime();
+  if (Number.isNaN(g) || Number.isNaN(b)) { $("match").innerHTML = ""; return; }
+  // houses of Sun, Mars, Saturn, Rahu, Ketu counted from lagnam, Moon and Venus
+  const EVIL = [1, 2, 4, 7, 8, 12], BASE = [["la"], ["mo"], ["ve"]];
+  const MAL = [["su", 1], ["ma", 3], ["sa", 7], ["ra", 8], ["ke", 9]]; // key, position in FULL
+  const info = (t, [la, lo]) => {
+    const q = positions(t);
+    q.la = ascendant(t, la, lo);
+    const house = (k, base) => (Math.floor(q[k] / 30) - Math.floor(q[base] / 30) + 12) % 12 + 1;
+    const sign = k => Math.floor(q[k] / 30);
+    const pts = papaRows(MAL.map(([k]) => sign(k)), BASE.map(([k]) => sign(k)));
+    const rows = MAL.map(([k, f], i) => ({ f, h: BASE.map(([base]) => house(k, base)), points: pts[i] }));
+    const papa = pts.flat().reduce((a, b) => a + b, 0);
+    // Vimshottari dasha changes in the coming years
+    const star = Math.floor(q.mo / (360 / 27));
+    let end = t - (q.mo / (360 / 27) - star) * D_YEARS[star % 9] * YEAR;
+    const changes = [];
+    for (let n = 0; n < 12; n++) {
+      end += D_YEARS[(star + n) % 9] * YEAR;
+      if (end > Date.now()) changes.push({ at: end, from: D_LORD[(star + n) % 9], to: D_LORD[(star + n + 1) % 9] });
+    }
+    return { star, rasi: Math.floor(q.mo / 30), rows, papa, changes, mars: rows[1].h };
+  };
+  const G = info(g, placeFor("girl")), B = info(b, placeFor("boy")), list = porutham(G.star, B.star, G.rasi, B.rasi);
+  const who = [ml ? "വധു" : "Bride", ml ? "വരൻ" : "Groom"], names = ml ? ML_NAMES : NAMES;
+  const yes = ml ? "ഉണ്ട്" : "yes", no = ml ? "ഇല്ല" : "no";
+  const table = rows => "<table>" + rows.map(row => "<tr>" + row.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>";
+  const MEAN = {
+    en: ["health and daily harmony", "temperament", "growth and children", "the bride's prosperity", "physical harmony", "family unity", "friendship of the rasi lords", "mutual attraction", "long married life", "freedom from obstacles"],
+    ml: ["ആരോഗ്യം, ദൈനംദിന ഐക്യം", "സ്വഭാവപ്പൊരുത്തം", "അഭിവൃദ്ധി, സന്താനം", "സ്ത്രീയുടെ ഐശ്വര്യം", "ശാരീരിക പൊരുത്തം", "കുടുംബ ഐക്യം", "രാശിനാഥന്മാരുടെ മൈത്രി", "പരസ്പര ആകർഷണം", "ദീർഘമാംഗല്യം", "തടസ്സമില്ലായ്മ"]
+  };
+  let out = [G, B].map((x, n) => `<p>${who[n]}: <b>${P[lang].nak[x.star]}</b>, ${names[x.rasi]}</p>`).join("");
+  // star compatibility
+  out += `<h3>${ml ? "നക്ഷത്ര പൊരുത്തം" : "Star compatibility"}: ${list.filter(x => x[2]).length} / 10</h3>` +
+    table(list.map(([en, mal, ok], n) => [`<b>${ml ? mal : en}</b><br><small>${MEAN[lang][n]}</small>`, ok ? "✅" : "❌"]));
+  // Mars affliction
+  const chovva = x => x.mars.map(h => EVIL.includes(h));
+  out += `<h3>${ml ? "ചൊവ്വാദോഷം" : "Mars affliction"}</h3>` + table([["", who[0], who[1]]].concat(
+    (ml ? ["ലഗ്നാൽ", "ചന്ദ്രാൽ", "ശുക്രാൽ"] : ["From Lagnam", "From Moon", "From Venus"]).map((label, n) =>
+      [label, ...[G, B].map(x => `${x.mars[n]} (${chovva(x)[n] ? yes : no})`)])));
+  const gm = chovva(G)[0], bm = chovva(B)[0];
+  out += `<p>${gm === bm ? (ml ? "ലഗ്നാൽ ഇരുവർക്കും ഒരുപോലെയാണ്." : "From Lagnam, both are alike.") : (ml ? "ഒരാൾക്ക് മാത്രം ദോഷം." : "Only one has it.")}</p>`;
+  // papasamyam
+  out += `<h3>${ml ? "പാപസാമ്യം" : "Papasamyam"}</h3>`;
+  [G, B].forEach((x, n) => {
+    const head = ml ? ["ഗ്രഹം", "ലഗ്നാൽ", "ചന്ദ്രാൽ", "ശുക്രാൽ"] : ["Graham", "Lagnam", "Moon", "Venus"];
+    out += `<h4>${who[n]}</h4>` + table([head.map(h => `<b>${h}</b>`)].concat(
+      x.rows.map(row => [FULL[lang][row.f], ...row.points.map(v => v.toFixed(2))]))) +
+      `<p>${ml ? "ആകെ പാപസംഖ്യ" : "Total points"}: <b>${x.papa.toFixed(2)}</b></p>`;
+  });
+  const fine = B.papa >= G.papa; // the groom should have equal or more
+  out += `<p>${fine ? (ml ? "✅ പാപസാമ്യം ഉണ്ട്." : "✅ Papasamyam is balanced.") : (ml ? "❌ പാപസാമ്യം പോരാ." : "❌ Not balanced.")}</p>`;
+  // dasha sandhi: both changing mahadasha within a year of each other
+  const clashes = [];
+  G.changes.forEach(x => B.changes.forEach(y => {
+    if (Math.abs(x.at - y.at) < YEAR && x.at - Date.now() < 40 * YEAR) clashes.push([x, y]);
+  }));
+  const change = c => `${day(c.at)}<br><small>${FULL[lang][c.from]} → ${FULL[lang][c.to]}</small>`;
+  out += `<h3>${ml ? "ദശാസന്ധി" : "Dasha sandhi"}</h3>` + (clashes.length
+    ? table([who].concat(clashes.map(([x, y]) => [change(x), change(y)])))
+    : `<p>${ml ? "✅ അടുത്ത 40 വർഷത്തിൽ ഒരു വർഷത്തിനുള്ളിൽ ഒരുമിച്ചുള്ള ദശാസന്ധി ഇല്ല." : "✅ No dasha changes within a year of each other in the next 40 years."}</p>`);
+  // final result: compatible only when every check passes
+  const count = list.filter(x => x[2]).length;
+  const checks = [
+    [ml ? "നക്ഷത്ര പൊരുത്തം (" + count + "/10)" : "Star matching (" + count + "/10)", count >= 5],
+    [ml ? "രജ്ജു" : "Rajju", list[8][2]],
+    [ml ? "വേധം" : "Vedham", list[9][2]],
+    [ml ? "ചൊവ്വാദോഷം" : "Mars affliction", gm === bm],
+    [ml ? "പാപസാമ്യം" : "Papasamyam", fine],
+    [ml ? "ദശാസന്ധി" : "Dasha sandhi", clashes.length === 0]
+  ];
+  const good = checks.every(c => c[1]);
+  out += `<h3>${ml ? "അന്തിമ ഫലം" : "Final result"}</h3>` +
+    table(checks.map(([name, ok]) => [name, ok ? (ml ? "✅ ചേരും" : "✅ Compatible") : (ml ? "❌ ചേരില്ല" : "❌ Not compatible")])) +
+    `<h2 style="padding:12px;border-radius:12px;background:${good ? "#2e7d32" : "#b3261e"};color:#fff">` +
+    `${good ? (ml ? "✅ ജാതകങ്ങൾ ചേരും" : "✅ Compatible") : (ml ? "❌ ജാതകങ്ങൾ ചേരില്ല" : "❌ Not compatible")}</h2>`;
+  $("match").innerHTML = out;
+}
+
+// ---- രാശി and നവാംശം pages ----
+const KEYS = ["la", "su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke", "gk"];
+const SHORT = { en: ["La","Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke","Gk"], ml: ["ല","ര","ച","കു","ബു","ഗു","ശു","മ","സ","ശി","മാ"] };
+const FULL = { en: ["Lagnam","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu","Gulikan"],
+               ml: ["ലഗ്നം","സൂര്യൻ","ചന്ദ്രൻ","കുജൻ","ബുധൻ","ഗുരു","ശുക്രൻ","ശനി","രാഹു","കേതു","ഗുളികൻ"] };
+const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം"] };
+const HEAD = { en: ["Graham", "Rasi", "Degree", "Drekkana"], ml: ["ഗ്രഹം", "രാശി", "ഭാഗ", "ദ്രേക്കാണം"] };
+// ---- തത്സമയ ലഗ്നം JISHA: basic horoscope summary ----
+const SAMVATSARA = "Prabhava,Vibhava,Shukla,Pramodoota,Prajotpatti,Angirasa,Shrimukha,Bhava,Yuva,Dhatu,Ishvara,Bahudhanya,Pramathi,Vikrama,Vrisha,Chitrabhanu,Svabhanu,Tarana,Parthiva,Vyaya,Sarvajit,Sarvadhari,Virodhi,Vikriti,Khara,Nandana,Vijaya,Jaya,Manmatha,Durmukhi,Hevilambi,Vilambi,Vikari,Sharvari,Plava,Shubhakrit,Shobhakrit,Krodhi,Vishvavasu,Parabhava,Plavanga,Kilaka,Saumya,Sadharana,Virodhikrit,Paridhavi,Pramadi,Ananda,Rakshasa,Nala,Pingala,Kalayukti,Siddharthi,Raudra,Durmati,Dundubhi,Rudhirodgari,Raktakshi,Krodhana,Akshaya".split(",");
+const gv = id => $(id).value;
+function gFill() {
+  const chosen = gv("gSaved");
+  $("gSaved").innerHTML = "";
+  $("gSaved").add(new Option("സേവ് ചെയ്ത ജാതകം / Saved", ""));
+  readSaved().forEach(h => $("gSaved").add(new Option(h.name, h.name)));
+  $("gSaved").value = chosen;
+}
+// fill the three place lists; picking a district sets latitude and longitude
+function gPlace(country, state, district) {
+  fill("gCountry", PLACES_LIST, country);
+  const states = PLACES_LIST[gv("gCountry")];
+  fill("gState", states, state);
+  fill("gDistrict", states[gv("gState")], district);
+  const [la, lo] = states[gv("gState")][gv("gDistrict")];
+  $("gLat").value = la; $("gLon").value = lo;
+}
+let gReport = "";
+function drawGhati() {
+  gFill();
+  if (!gv("gDistrict")) {
+    gPlace($("country").value, $("state").value, $("district").value);
+    $("gLat").value = lat; $("gLon").value = lon; // exact GPS point, if in use
+    $("gPlaceName").value = $("placeName").value.trim();
+  }
+  const tz = gv("gTz").trim(), m = /^([+-])(\d{1,2}):(\d{2})$/.exec(tz);
+  const birth = m ? Date.parse(gv("gBirth") + ":00" + m[1] + m[2].padStart(2, "0") + ":" + m[3]) : NaN;
+  const la = Number(gv("gLat")), lo = Number(gv("gLon"));
+  if (Number.isNaN(birth) || !(Math.abs(la) <= 66) || !(Math.abs(lo) <= 180)) {
+    gReport = "";
+    $("gOut").innerHTML = "<p>ജനനത്തീയതി, സമയം, സമയമേഖല നൽകുക.<br><small>Enter birth date, time and time zone (like +05:30).</small></p>";
+    return;
+  }
+  const off = (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60000;
+  const keep = [lat, lon];
+  lat = la; lon = lo; // sunrise and lagnam must use the birth place
+  try {
+    const local = ms => new Date(ms + off).toISOString();
+    const hm = ms => { const h = Number(local(ms).slice(11, 13)); return `${h % 12 || 12}:${local(ms).slice(14, 16)} ${h < 12 ? "AM" : "PM"}`; };
+    const nz = ms => { const v = Math.floor(ms / 24000); return `${Math.floor(v / 60)} നാഴിക ${v % 60} വിനാഴിക`; };
+    const hrs = ms => { const n = Math.round(ms / 60000); return `${Math.floor(n / 60)} h ${n % 60} min`; };
+    const date = gv("gBirth").slice(0, 10), [Y, Mo, D] = date.split("-").map(Number);
+    const noon = Date.parse(date + "T12:00:00Z") - off;
+    const rise = sunEvent(noon, -1), set = sunEvent(noon, 1);
+    const up = sunUp(birth), from = up ? sunEvent(birth, -1) : sunEvent(sunEvent(birth, -1) - 60000, -1);
+    const pos = positions(birth), asc = ascendant(birth, la, lo), x = limbs(birth);
+    // how long the rising part (size in degrees) lasts
+    const span = size => {
+      const id = t => Math.floor(ascendant(t, la, lo) / size), now = id(birth);
+      const edge = dir => {
+        let a = birth, b = birth;
+        for (let i = 0; i < 400 && id(b) === now; i++) { a = b; b += dir * 60000; }
+        while (Math.abs(b - a) > 1000) { const c = (a + b) / 2; if (id(c) === now) a = c; else b = c; }
+        return b;
+      };
+      const d = edge(1) - edge(-1);
+      return `${nz(d)} (${hrs(d)})`;
+    };
+    const signOn = back => {
+      const t = noon - back * 86400000, r = sunEvent(t, -1), s = sunEvent(t, 1);
+      return Math.floor(positions(r + (s - r) * 0.6).su / 30);
+    };
+    const month = signOn(0);
+    let mDate = 1;
+    while (mDate < 33 && signOn(mDate) === month) mDate++;
+    const kv = Y - (Mo >= 8 && month >= 4 && month <= 8 ? 824 : 825);
+    const leap = new Date(Date.UTC(Y, 1, 29)).getUTCMonth() === 1;
+    const shaka = Y - (Mo > 3 || (Mo === 3 && D >= (leap ? 21 : 22)) ? 78 : 79);
+    const vishu = Mo >= 4 && Mo <= 8 && !(Mo === 4 && (pos.su >= 330 || D < 10)) ? Y : Mo > 8 ? Y : Y - 1;
+    const both = (a, i) => `${a[0][i]} <small>${a[1][i]}</small>`;
+    const rasi = d => both([ML_NAMES, NAMES], Math.floor(d / 30));
+    const star = d => `${both([P.ml.nak, P.en.nak], Math.floor(d / (360 / 27)))} · പാദം ${Math.floor(d / (10 / 3)) % 4 + 1}`;
+    const deg = d => `${Math.floor(d % 30)}° ${Math.floor(d % 1 * 60)}′`;
+    const week = n => `${P.ml.day[n]} <small>${P.en.day[n]}</small>`;
+    const tn = i => i === 14 ? [P.ml.full, P.en.full] : i === 29 ? [P.ml.dark, P.en.dark]
+      : [`${P.ml.tithi[i % 15]} (${P.ml.paksha[i < 15 ? 0 : 1]})`, `${P.en.tithi[i % 15]} (${P.en.paksha[i < 15 ? 0 : 1]})`];
+    const aya = $("aya").selectedOptions ? $("aya").selectedOptions[0].textContent : "Lahiri";
+    const esc = v => v.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const sections = [
+      ["വ്യക്തിഗത വിവരങ്ങളും സമയവും", "Personal & location", [
+        ["പേര്", "Name", esc(gv("gName")) || "-"], ["ലിംഗം", "Gender", gv("gGender")],
+        ["ജനനത്തീയതി", "Date of birth", `${D}/${Mo}/${Y}`], ["ജനനസമയം", "Time of birth", `${hm(birth)} (${gv("gBirth").slice(11, 16)})`],
+        ["ജനനസ്ഥലം", "Place of birth", `${gv("gDistrict")}, ${gv("gState")}, ${gv("gCountry")}`],
+        ["സമയമേഖല", "Time zone", "UTC " + tz], ["അക്ഷാംശം", "Latitude", la.toFixed(2)], ["രേഖാംശം", "Longitude", lo.toFixed(2)]]],
+      ["സൂര്യോദയവും നാഴിക കണക്കുകളും", "Solar & traditional time", [
+        ["സൂര്യോദയം", "Sunrise", hm(rise)], ["സൂര്യാസ്തമയം", "Sunset", hm(set)],
+        ["ദിനമാനം", "Day duration", `${nz(set - rise)} (${hrs(set - rise)})`], ["ഉദയാദി", "Since sunrise", nz(birth - from)],
+        ["രാശിമാനം", "Lagna sign duration", span(30)], ["ഉപരാശിമാനം", "Navamsa duration (1/9)", span(10 / 3)],
+        ["അയനാംശ രീതി", "Ayanamsa", aya]]],
+      ["കലണ്ടർ, വർഷം, ആഴ്ച വിവരങ്ങൾ", "Calendar & era", [
+        ["മലയാള തീയതി", "Malayalam date", `${ML_NAMES[month]} ${mDate}, ${kv} <small>${NAMES[month]}</small>`],
+        ["ശകവർഷം", "Shaka year", shaka], ["സംവത്സര നാമം", "Samvatsara", SAMVATSARA[((vishu - 1987) % 60 + 60) % 60]],
+        ["ഞാറ്റുവേല", "Sun's nakshatra", both([P.ml.nak, P.en.nak], Math.floor(pos.su / (360 / 27)))],
+        ["ആഴ്ച - ഭാരതീയം", "Sunrise to sunrise", week(new Date(from + off).getUTCDay())],
+        ["ആഴ്ച - പാശ്ചാത്യം", "Midnight to midnight", week(new Date(birth + off).getUTCDay())]]],
+      ["പഞ്ചാംഗം, ലഗ്നം, നക്ഷത്ര വിവരങ്ങൾ", "Panchangam, lagna & star", [
+        ["ജന്മലഗ്നം", "Rising sign", `${rasi(asc)} ${deg(asc)}`],
+        ["ലഗ്ന നവാംശകം", "D-9 ascendant", rasi((Math.floor(asc * 0.3) % 12) * 30)],
+        ["ലഗ്ന ദ്രേക്കാണം", "D-3 ascendant", rasi(((Math.floor(asc / 30) + 4 * Math.floor(asc % 30 / 10)) % 12) * 30)],
+        ["ജന്മലഗ്ന നക്ഷത്രം", "Lagna star", star(asc)], ["ജന്മനക്ഷത്രം", "Moon star", star(pos.mo)],
+        ["കൂറ് / ജന്മരാശി", "Moon sign", rasi(pos.mo)], ["തിഥി", "Tithi", `${tn(x.tithi)[0]} <small>${tn(x.tithi)[1]}</small>`],
+        ["നിത്യയോഗം", "Nithya yoga", both([P.ml.yoga, P.en.yoga], x.yoga)], ["കരണം", "Karana", both([P.ml.karana, P.en.karana], x.karana)]]]
+    ];
+    const td = thalaData({ h: { name: gv("gName"), birth: gv("gBirth"), tz, gender: gv("gGender"), place: [gv("gCountry"), gv("gState"), gv("gDistrict")] },
+      t: birth, la, lo, pos: { ...pos, la: asc } });
+    const get = k => (td.rows.find(row => row[0] === k) || [k, "-"])[1];
+    const [md, ad] = dashaAt(birth, Date.now()) || [];
+    const satHouse = (Math.floor(positions(Date.now()).sa / 30) - Math.floor(pos.mo / 30) + 12) % 12 + 1;
+    sections.push(["വയസ്സ്, ദശ, നക്ഷത്ര ഗുണങ്ങൾ", "Age, dasha & star details", [
+      ["വയസ്സ്", "Age", td.age], ["ജന്മശിഷ്ടം", "Dasha balance at birth", td.balance],
+      ["ഇപ്പോഴത്തെ ദശ", "Current dasha", md ? `${FULL.ml[md]} / ${FULL.ml[ad]}` : "-"],
+      ["ശനി സ്ഥിതി", "Saturn now", [12, 1, 2].includes(satHouse) ? "ഏഴരശ്ശനി" : satHouse === 8 ? "അഷ്ടമശ്ശനി" : [4, 7, 10].includes(satHouse) ? "കണ്ടകശ്ശനി" : "ദോഷം ഇല്ല"],
+      ...["ഗണം", "യോനി", "മൃഗം", "പക്ഷി", "വൃക്ഷം", "ഭൂതം", "ദേവത"].map(k => [k, "", get(k)])]]);
+    $("gOut").innerHTML = sections.map(([ml, en, rows]) => `<section><h3>${ml}<br><small>${en}</small></h3>` +
+      rows.map(([a, b, v]) => `<div class="row"><span>${a}<br><small>${b}</small></span><b>${v}</b></div>`).join("") + "</section>").join("");
+    const plain = v => String(v).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+    gReport = "തത്സമയ ലഗ്നം JISHA\nThalsamaya Lagnam JISHA\n" + sections.map(([ml, en, rows]) =>
+      `\n${ml} / ${en}\n` + rows.map(([a, b, v]) => `${a} (${b}): ${plain(v)}`).join("\n")).join("\n");
+  } finally {
+    [lat, lon] = keep;
+  }
+}
+function gCopy() {
+  if (!gReport) return;
+  const done = () => { $("gMsg").textContent = "പകർത്തി / Copied"; };
+  const old = () => {
+    const a = document.createElement("textarea");
+    a.value = gReport; document.body.appendChild(a); a.select();
+    if (document.execCommand("copy")) done(); else $("gMsg").textContent = "Could not copy";
+    a.remove();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(gReport).then(done, old); else old();
+}
+function gEvents() {
+  ["gName", "gGender", "gBirth", "gTz", "gLat", "gLon"].forEach(id => $(id).onchange = drawGhati);
+  ["gCountry", "gState", "gDistrict"].forEach(id => $(id).onchange = () => { gPlace(gv("gCountry"), gv("gState"), gv("gDistrict")); $("gPlaceName").value = ""; drawGhati(); });
+  $("gSaved").onchange = () => {
+    const h = readSaved().find(x => x.name === gv("gSaved"));
+    if (!h) return;
+    $("gName").value = h.name; $("gBirth").value = h.birth;
+    $("gGender").value = h.gender || "-"; $("gTz").value = h.tz || "+05:30";
+    gPlace(...h.place);
+    if (h.lat !== undefined) { $("gLat").value = h.lat; $("gLon").value = h.lon; }
+    $("gPlaceName").value = h.placeName || "";
+    drawGhati();
+  };
+  $("gSave").onclick = () => {
+    const name = gv("gName").trim();
+    if (!name || !gReport) { $("gMsg").textContent = "പേരും ജനന വിവരവും നൽകുക / Enter name and birth details"; return; }
+    const items = readSaved().filter(h => h.name !== name);
+    items.push({ name, birth: gv("gBirth"), place: [gv("gCountry"), gv("gState"), gv("gDistrict")],
+      gender: gv("gGender"), tz: gv("gTz"), lat: gv("gLat"), lon: gv("gLon"), placeName: gv("gPlaceName").trim() });
+    $("gMsg").textContent = writeSaved(items) ? "✅ സേവ് ചെയ്തു / Saved" : "Could not save";
+    gFill();
+  };
+  $("gCopy").onclick = gCopy;
+  $("gShare").onclick = () => {
+    if (!gReport) return;
+    if (navigator.share) navigator.share({ title: "തത്സമയ ലഗ്നം JISHA", text: gReport }).catch(() => {});
+    else gCopy();
+  };
+}
+
+// ---- ജാതക വിശകലനം: bhava, ashtakavarga, vargas, thalakkuri ----
+const VARGAS = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60];
+function varga(x, v) {
+  const s = Math.floor(x / 30), d = x % 30, odd = s % 2 === 0, p = Math.floor(d * v / 30), m = s % 3;
+  if (v === 1) return s;
+  if (v === 2) return (d < 15) === odd ? 4 : 3;
+  if (v === 30) {
+    const t = odd ? [[5, 0], [10, 10], [18, 8], [25, 2], [30, 6]] : [[5, 1], [12, 5], [20, 11], [25, 9], [30, 7]];
+    return t.find(e => d < e[0])[1];
+  }
+  const start = { 3: s, 4: s, 7: odd ? s : s + 6, 9: [0, 9, 6, 3][s % 4], 10: odd ? s : s + 8, 12: s, 16: m * 4,
+    20: [0, 8, 4][m], 24: odd ? 4 : 3, 27: (s % 4) * 3, 40: odd ? 0 : 6, 45: m * 4, 60: s }[v];
+  return (start + p * (v === 3 ? 4 : v === 4 ? 3 : 1)) % 12;
+}
+// Benefic places: rows Su..Sa, columns counted from Su, Mo, Ma, Me, Ju, Ve, Sa, Lagna (A=10, B=11, C=12)
+const AV = [
+  "124789AB,36AB,124789AB,3569ABC,569B,67C,124789AB,346ABC",
+  "3678AB,1367AB,23569AB,134578AB,1478ABC,34579AB,356B,36AB",
+  "356AB,36B,12478AB,356B,6ABC,68BC,14789AB,136AB",
+  "569BC,2468AB,124789AB,13569ABC,68BC,1234589B,124789AB,12468AB",
+  "1234789AB,2579B,12478AB,124569AB,123478AB,2569AB,356C,12456 79AB",
+  "8BC,1234589BC,3569BC,3569B,589AB,1234589AB,34589AB,1234589B",
+  "12478AB,36B,356ABC,689ABC,56BC,6BC,356B,1346AB"
+].map(r => r.replace(/ /g, "").split(",").map(c => [...c].map(h => parseInt(h, 16))));
+const KEY7 = ["su", "mo", "ma", "me", "ju", "ve", "sa", "la"];
+function ashtaka(pos) {
+  return AV.map(row => {
+    const b = Array(12).fill(0);
+    row.forEach((places, c) => places.forEach(h => b[(Math.floor(pos[KEY7[c]] / 30) + h - 1) % 12]++));
+    return b;
+  });
+}
+// Sripati bhavas: needs tropical midheaven
+function bhavas(t, la, lo) {
+  const d = t / 86400000 - 10957.5, th = (280.46061837 + 360.98564736629 * d + lo) * RAD;
+  const mc = norm(Math.atan2(Math.sin(th), Math.cos(th) * Math.cos(23.4393 * RAD)) / RAD - AYA - 0.013969 * d / 365.25);
+  const asc = ascendant(t, la, lo), mid = [];
+  mid[0] = asc; mid[9] = mc; mid[6] = norm(asc + 180); mid[3] = norm(mc + 180);
+  [0, 3, 6, 9].forEach(q => {
+    const arc = norm(mid[(q + 3) % 12] - mid[q]);
+    mid[q + 1] = norm(mid[q] + arc / 3); mid[q + 2] = norm(mid[q] + arc * 2 / 3);
+  });
+  const begin = mid.map((x, i) => { const prev = mid[(i + 11) % 12]; return norm(prev + norm(x - prev) / 2); });
+  return { mid, begin };
+}
+const dms = x => `${Math.floor(x / 30) + 1}ᴿ ${Math.floor(x % 30)}° ${Math.floor(x % 1 * 60)}′`;
+const grid = (cells, title) => `<div class="chakra">` + PLACES.map(([row, col], i) =>
+  `<div class="house" style="grid-area:${row}/${col}"><span class="pl">${cells[i]}</span></div>`).join("") +
+  `<div class="mid">${title}</div></div>`;
+
+function jData() {
+  const h = readSaved().find(x => x.name === $("jSaved").value);
+  if (!h) return null;
+  const place = ((PLACES_LIST[h.place[0]] || {})[h.place[1]] || {})[h.place[2]] || [lat, lon];
+  const la = h.lat ? Number(h.lat) : place[0], lo = h.lon ? Number(h.lon) : place[1];
+  const t = h.tz ? Date.parse(h.birth + ":00" + h.tz.replace(/^([+-])(\d):/, "$10$2:")) : Date.parse(h.birth);
+  const pos = positions(t);
+  pos.la = ascendant(t, la, lo);
+  return { h, t, la, lo, pos };
+}
+const table2 = (head, rows) => `<div style="overflow-x:auto"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>` +
+  rows.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</table></div>";
+const say2 = (ml, en) => lang === "ml" ? ml : en;
+function shadHtml(pos) {
+  const names = lang === "ml" ? ML_NAMES : NAMES, list = [1, 2, 3, 9, 12, 30];
+  return table2([say2("ഗ്രഹം", "Graha"), ...list.map(v => "D-" + v)],
+    KEYS.slice(0, 10).map((k, i) => [FULL[lang][i], ...list.map(v => names[varga(pos[k], v)])]));
+}
+// good houses from the Moon, each with its vedha (obstructing) house
+const GOCHARA = { su: [[3,9],[6,12],[10,4],[11,5]], mo: [[1,5],[3,9],[6,12],[7,2],[10,4],[11,8]], ma: [[3,12],[6,9],[11,5]],
+  me: [[2,5],[4,3],[6,9],[8,1],[10,8],[11,12]], ju: [[2,12],[5,4],[7,3],[9,10],[11,8]],
+  ve: [[1,8],[2,7],[3,1],[4,10],[5,9],[8,5],[9,11],[11,3],[12,6]], sa: [[3,12],[6,9],[11,5]], ra: [[3],[6],[11]], ke: [[3],[6],[11]] };
+function gocharaHtml(natal) {
+  const now = positions(Date.now()), moon = Math.floor(natal.mo / 30);
+  const house = k => (Math.floor(now[k] / 30) - moon + 12) % 12 + 1;
+  const exempt = { su: "sa", sa: "su", mo: "me", me: "mo" };
+  const rows = Object.keys(GOCHARA).map(k => {
+    const h = house(k), good = GOCHARA[k].find(g => g[0] === h);
+    const blocker = good && good[1] && ["su","mo","ma","me","ju","ve","sa"].find(o => o !== k && o !== exempt[k] && house(o) === good[1]);
+    const result = !good ? say2("❌ പ്രതികൂലം", "❌ Unfavourable") : blocker ? say2("⚠️ വേധം: ", "⚠️ Vedha: ") + FULL[lang][KEYS.indexOf(blocker)] : say2("✅ അനുകൂലം", "✅ Favourable");
+    return [FULL[lang][KEYS.indexOf(k)], h, result];
+  });
+  const sa = house("sa");
+  const status = [12, 1, 2].includes(sa) ? say2("ഏഴരശ്ശനി ഉണ്ട്", "Sade Sati is running") : sa === 8 ? say2("അഷ്ടമശ്ശനി ഉണ്ട്", "Ashtama Shani is running")
+    : [4, 7, 10].includes(sa) ? say2("കണ്ടകശ്ശനി ഉണ്ട്", "Kantaka Shani is running") : say2("ഏഴരശ്ശനി, അഷ്ടമശ്ശനി ഇല്ല", "No Sade Sati or Ashtama Shani");
+  return `<h3>${status}</h3>` + table2([say2("ഗ്രഹം", "Graha"), say2("കൂറിൽ നിന്ന്", "From Moon"), say2("ഫലം", "Result")], rows);
+}
+function yogaHtml(pos) {
+  const sign = k => Math.floor(pos[k] / 30), from = (k, base) => (sign(k) - base + 12) % 12 + 1;
+  const found = [];
+  [["ma",[0,7,9],"രുചകയോഗം","Ruchaka","ധൈര്യം, നേതൃത്വം","courage and leadership"],
+   ["me",[2,5],"ഭദ്രയോഗം","Bhadra","ബുദ്ധി, വാക്ചാതുര്യം","intellect and speech"],
+   ["ju",[8,11,3],"ഹംസയോഗം","Hamsa","ധർമ്മം, ആദരം","virtue and respect"],
+   ["ve",[1,6,11],"മാളവ്യയോഗം","Malavya","കല, സുഖം","arts and comforts"],
+   ["sa",[9,10,6],"ശശയോഗം","Sasa","അധികാരം, സ്ഥിരത","authority and endurance"]].forEach(([k, signs, ml, en, mm, me]) => {
+    if (signs.includes(sign(k)) && [1, 4, 7, 10].includes(from(k, sign("la")))) found.push([say2(ml, en), say2(mm, me)]);
+  });
+  if ([1, 4, 7, 10].includes(from("ju", sign("mo")))) found.push([say2("ഗജകേസരിയോഗം", "Gajakesari"), say2("കീർത്തി, ബുദ്ധി", "reputation and wisdom")]);
+  if (!["ma","me","ju","ve","sa"].some(k => [2, 12].includes(from(k, sign("mo"))))) found.push([say2("കേമദ്രുമയോഗം", "Kemadruma"), say2("ഒറ്റപ്പെടൽ, അസ്ഥിരത എന്ന് പറയുന്നു; ഭംഗം പരിശോധിക്കണം", "traditionally loneliness or instability; check for cancellation")]);
+  if (sign("su") === sign("me")) found.push([say2("ബുധാദിത്യയോഗം", "Budha-Aditya"), say2("പഠനമികവ്", "aptitude for learning")]);
+  if (sign("mo") === sign("ma")) found.push([say2("ചന്ദ്രമംഗളയോഗം", "Chandra-Mangala"), say2("സാമ്പത്തിക ഉത്സാഹം", "drive to earn")]);
+  const points = [[say2("ലഗ്നം", "Lagnam"), sign("la")], [say2("ചന്ദ്രൻ", "Moon"), sign("mo")],
+    ...[4, 7, 10].map(n => [say2(n + "-ആം ഭാവം", "House " + n), (sign("la") + n - 1) % 12])];
+  const karthari = points.map(([name, at]) => {
+    const side = d => ["su","mo","ma","me","ju","ve","sa","ra","ke"].filter(k => sign(k) === (at + d) % 12);
+    const all = list => [side(11), side(1)].every(x => x.length && x.every(k => list.includes(k)));
+    return [name, all(["su","ma","sa","ra","ke"]) ? say2("പാപകർത്തരി", "Papa Karthari") : all(["mo","me","ju","ve"]) ? say2("ശുഭകർത്തരി", "Shubha Karthari") : say2("ഇല്ല", "None")];
+  });
+  return `<h3>${say2("യോഗങ്ങൾ", "Yogas")}</h3>` + (found.length ? table2([say2("യോഗം", "Yoga"), say2("ഫലം", "Meaning")], found) : `<p>${say2("പരിശോധിച്ചവയിൽ ഒന്നുമില്ല.", "None of those checked.")}</p>`) +
+    `<h3>${say2("കർത്തരി", "Karthari")}</h3>` + table2([say2("സ്ഥാനം", "Point"), say2("ഫലം", "Result")], karthari);
+}
+
+// ---- ഭാവബലം: the point rules supplied, houses counted by rashi from Lagna ----
+const EXALT = { su: 0, mo: 1, ma: 9, me: 5, ju: 3, ve: 11, sa: 6 };
+const LORD_OF = ["ma","ve","me","mo","su","me","ve","ma","ju","sa","sa","ju"];
+const FRIENDS = { su: ["mo,ma,ju","ve,sa"], mo: ["su,me",""], ma: ["su,mo,ju","me"], me: ["su,ve","mo"], ju: ["su,mo,ma","me,ve"], ve: ["me,sa","su,mo"], sa: ["me,ve","su,mo,ma"] };
+function bhavaBalam(j) {
+  const keep = [lat, lon];
+  lat = j.la; lon = j.lo;
+  let gk;
+  try { gk = ascendant(gulikaTime(j.t), j.la, j.lo); } finally { [lat, lon] = keep; }
+  const pos = { ...j.pos, gk }, sign = k => Math.floor(pos[k] / 30);
+  const bad = ["su","ma","sa","ra","ke","gk"];
+  const waxing = norm(pos.mo - pos.su) < 180;
+  const good = ["ju","ve"];
+  if (waxing) good.push("mo");
+  if (!bad.some(k => sign(k) === sign("me"))) good.push("me");
+  return Array.from({ length: 12 }, (_, n) => {
+    const at = (sign("la") + n) % 12;
+    let points = 1;
+    good.concat(bad).forEach(k => { if (sign(k) === at) points += good.includes(k) ? 1 : -0.5; });
+    const lord = LORD_OF[at], here = sign(lord), host = LORD_OF[here];
+    if (here === EXALT[lord]) points += 1.5;
+    else if (here === (EXALT[lord] + 6) % 12) points -= 0.5;
+    else if (host === lord) points += 1;
+    else if (FRIENDS[lord][0].split(",").includes(host)) points += 0.5;
+    else if (FRIENDS[lord][1].split(",").includes(host)) points -= 0.25;
+    return Math.max(0.5, Math.round(points * 4) / 4);
+  });
+}
+function balamHtml(j) {
+  const sc = bhavaBalam(j), lag = Math.floor(j.pos.la / 30), max = Math.max(...sc);
+  return grid((lang === "ml" ? ML_NAMES : NAMES).map((_, i) => `<b>${sc[(i - lag + 12) % 12].toFixed(2)}</b>`), "ഭാവബലം") +
+    sc.map((v, n) => `<div style="display:flex;gap:8px;margin:4px 0"><span style="width:2em">${n + 1}</span>` +
+      `<span style="background:#e0a526;height:1em;width:${v / max * 70}%"></span><span>${v.toFixed(2)}</span></div>`).join("") +
+    "<p><small>ദൃഷ്ടി ബോണസ് ചേർത്തിട്ടില്ല / Aspect bonus not included</small></p>";
+}
+// ---- ഫലം, പരിഹാരം: text comes from the phalamText block ----
+function phalamHtml(j) {
+  // the built-in texts are drafts until a jyotsyan approves them
+  let T;
+  try { T = JSON.parse($("phalamText").textContent); } catch (e) { return "<p>phalamText: JSON error</p>"; }
+  const x = limbs(j.t), pos = j.pos, star = Math.floor(pos.mo / (360 / 27)), lag = Math.floor(pos.la / 30);
+  const day = dayOf(j.t), wd = j.t < day.rise ? (day.wd + 6) % 7 : day.wd;
+  const [maha] = dashaAt(j.t, Date.now()) || [1]; // position in FULL: 1 Sun ... 9 Ketu
+  const dasha = maha - 1; // dasha and pariharam text slots run Sun to Ketu
+  const slot = (label, value) => value ? `<p><b>${label}</b><br>${value.replace(/</g, "&lt;")}</p>` : "";
+  const part = (title, body) => `<details><summary style="padding:10px">${title}</summary>${body}</details>`;
+  return part("പഞ്ചാംഗഫലം", slot(P.ml.day[wd], T.panchanga.vaaram[wd]) + slot(tithiText(x.tithi), T.panchanga.tithi[x.tithi]) +
+      slot(P.ml.nak[star], T.panchanga.nakshatram[star]) + slot(P.ml.yoga[x.yoga], T.panchanga.yogam[x.yoga]) + slot(P.ml.karana[x.karana], T.panchanga.karanam[x.karana])) +
+    part("ലഗ്നഫലം", slot(ML_NAMES[lag], T.lagnam[lag])) +
+    part("ഭാവഫലം", T.bhavam.map((v, n) => slot(n + 1 + "-ആം ഭാവം", v)).join("")) +
+    part("ദശാഫലം", slot(FULL.ml[maha] + " ദശ", T.dasha[dasha])) +
+    part("പരിഹാരം", slot(FULL.ml[maha] + " ദശ", T.pariharam[dasha]));
+}
+
+// ---- കാലചക്ര ദശ ----
+const KC_YEARS = [7, 16, 9, 21, 5, 9, 16, 7, 10, 4, 4, 10];
+const KC_GROUP = [[1,3,7,9,13,15,19,21,25,27], [2,8,14,20,26], [4,10,16,22], [5,6,11,12,17,18,23,24]];
+const KC_SEQ = [[[1,2,3,4,5,6,7,8,9],[10,11,12,8,7,6,4,5,3],[2,1,12,11,10,9,1,2,3],[4,5,6,7,8,9,10,11,12]],[[8,7,6,4,5,3,2,1,12],[11,10,9,1,2,3,4,5,6],[7,8,9,10,11,12,8,7,6],[4,5,3,2,1,12,11,10,9]],[[9,10,11,12,1,2,3,5,4],[6,7,8,12,11,10,9,8,7],[6,5,4,3,2,1,9,10,11],[12,1,2,3,5,4,6,7,8]],[[12,11,10,9,8,7,6,5,4],[3,2,1,9,10,11,12,1,2],[3,5,4,6,7,8,12,11,10],[9,8,7,6,5,4,3,2,1]]];
+const KC_META = [[[100,1,9],[85,10,3],[83,2,3],[86,4,12]],[[100,8,12],[85,11,6],[83,7,6],[86,4,9]],[[86,4,9],[83,7,6],[85,11,6],[100,8,12]],[[86,4,12],[83,2,3],[85,10,3],[100,1,9]]]; // paramayus, deham, jeevan
+function kalachakra(j) {
+  const x = j.pos.mo / (10 / 3), pada = Math.floor(x) % 4, star = Math.floor(x / 4) + 1;
+  const g = KC_GROUP.findIndex(a => a.includes(star)), seq = KC_SEQ[g][pada], [total, deham, jeevan] = KC_META[g][pada];
+  let from = j.t - (x % 1) * total * YEAR;
+  const list = [], until = j.t + 100 * YEAR;
+  // the nine rasis repeat from the start until 100 years of age
+  for (let n = 0; from < until; n++) {
+    const md = seq[n % 9];
+    const end = from + KC_YEARS[md - 1] * YEAR;
+    let a = from;
+    const sub = seq.map(ad => { const b = a + KC_YEARS[md - 1] * KC_YEARS[ad - 1] / total * YEAR, o = [ad, a, b]; a = b; return o; });
+    if (end > j.t) list.push({ md, from: Math.max(from, j.t), end, sub: sub.filter(o => o[2] > j.t) });
+    from = end;
+  }
+  return { total, deham, jeevan, list };
+}
+function kalaHtml(j) {
+  const k = kalachakra(j), n = lang === "ml" ? ML_NAMES : NAMES, now = Date.now();
+  return `<h3>ദേഹം: ${n[k.deham - 1]} · ജീവൻ: ${n[k.jeevan - 1]}<br>പരമായുസ്സ്: ${k.total}</h3>` +
+    k.list.map(m => `<details${now >= m.from && now < m.end ? " open" : ""}><summary style="padding:10px"><b>${n[m.md - 1]}</b>: ${day(m.from)} – ${day(m.end)}</summary>` +
+      table2(["അപഹാരം", ""], m.sub.map(o => [n[o[0] - 1], day(Math.max(o[1], j.t)) + " – " + day(o[2])])) + "</details>").join("");
+}
+
+// ---- സമ്പൂർണ്ണ ജാതകം: extra pages after the thalakkuri ----
+function fullPages(j) {
+  const lines = [];
+  const add = (text, head) => lines.push([text, head]);
+  const sign = x => ML_NAMES[Math.floor(x / 30)];
+  add("ഭാവസ്ഫുടം (മധ്യം)", true);
+  bhavas(j.t, j.la, j.lo).mid.forEach((m, i) => add(`${i + 1}-ആം ഭാവം: ${sign(m)} ${Math.floor(m % 30)}° ${Math.floor(m * 60 % 60)}′`));
+  add("അഷ്ടകവർഗ്ഗം (മേടം മുതൽ മീനം വരെ)", true);
+  const av = ashtaka(j.pos);
+  av.forEach((row, n) => add(`${FULL.ml[n + 1]}: ${row.join("  ")}`));
+  add("സർവ്വം: " + av[0].map((_, i) => av.reduce((a, row) => a + row[i], 0)).join("  "));
+  add("വിംശോത്തരി ദശ", true);
+  const star = Math.floor(j.pos.mo / (360 / 27));
+  let from = j.t - (j.pos.mo / (360 / 27) - star) * D_YEARS[star % 9] * YEAR;
+  for (let i = 0; i < 9; i++) {
+    const end = from + D_YEARS[(star + i) % 9] * YEAR;
+    add(`${FULL.ml[D_LORD[(star + i) % 9]]}: ${day(Math.max(from, j.t))} – ${day(end)}`);
+    from = end;
+  }
+  const kc = kalachakra(j);
+  add(`കാലചക്ര ദശ · ദേഹം ${ML_NAMES[kc.deham - 1]} · ജീവൻ ${ML_NAMES[kc.jeevan - 1]}`, true);
+  kc.list.forEach(m => add(`${ML_NAMES[m.md - 1]}: ${day(m.from)} – ${day(m.end)}`));
+  add("ഫലം, പരിഹാരം", true);
+  const box = document.createElement("div");
+  box.innerHTML = phalamHtml(j);
+  box.querySelectorAll("p").forEach(q => { q.querySelectorAll("br").forEach(b => b.replaceWith(": ")); add(q.textContent); });
+  let g, y = 9999;
+  lines.forEach(([text, head]) => {
+    g && (g.font = "28px sans-serif");
+    const parts = [];
+    let cur = "";
+    text.split(" ").forEach(w => { if ((cur + " " + w).length > 62 && cur) { parts.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; });
+    parts.push(cur);
+    if (y + parts.length * 42 + (head ? 120 : 0) > 1690) {
+      const c = document.createElement("canvas");
+      c.width = 1240; c.height = 1754; c.style.cssText = "width:100%;margin-bottom:10px";
+      $("jOut").appendChild(c); thalaPages.push(c);
+      g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, 1240, 1754);
+      y = 100;
+    }
+    if (head) { g.fillStyle = "#B8860B"; g.fillRect(60, y, 1120, 56); g.fillStyle = "#fff"; g.font = "32px sans-serif"; y += 40; g.fillText(text, 80, y); y += 58; return; }
+    g.fillStyle = "#111"; g.font = "28px sans-serif";
+    parts.forEach(t => { g.fillText(t, 80, y, 1080); y += 42; });
+  });
+}
+
+function drawJ() {
+  const chosen = $("jSaved").value;
+  $("jSaved").innerHTML = "";
+  $("jSaved").add(new Option("സേവ് ചെയ്ത ജാതകം / Saved", ""));
+  readSaved().forEach(x => $("jSaved").add(new Option(x.name, x.name)));
+  $("jSaved").value = chosen;
+  const j = jData(), view = $("jView").value;
+  $("jVarga").hidden = view !== "varga"; $("jPdf").hidden = view !== "thala" && view !== "full";
+  $("jCanvas").hidden = true; $("astro").hidden = view !== "thala" && view !== "full";
+  if (!j) { $("jOut").innerHTML = "<p>ദശ-അപഹാരം പേജിൽ സേവ് ചെയ്ത ജാതകം തിരഞ്ഞെടുക്കുക.<br>Choose a saved horoscope.</p>"; return; }
+  const names = lang === "ml" ? ML_NAMES : NAMES;
+  const inSign = (v, i) => KEYS.filter(k => k in j.pos && varga(j.pos[k], v) === i).map(k => SHORT[lang][KEYS.indexOf(k)]).join(" ");
+  if (view === "varga") {
+    const v = Number($("jVarga").value || 1);
+    $("jOut").innerHTML = grid(names.map((_, i) => inSign(v, i)), "D-" + v);
+  } else if (view === "av") {
+    const b = ashtaka(j.pos), sav = names.map((_, i) => b.reduce((n, r) => n + r[i], 0));
+    $("jOut").innerHTML = "<h3>സർവ്വാഷ്ടകവർഗ്ഗം / Sarva (337)</h3>" + grid(sav, "SAV") +
+      b.map((r, n) => `<h3>${FULL[lang][n + 1]} (${r.reduce((a, c) => a + c)})</h3>` + grid(r, "BAV")).join("");
+  } else if (view === "bhava") {
+    const { mid, begin } = bhavas(j.t, j.la, j.lo);
+    const houseOf = x => begin.findIndex((a, i) => norm(x - a) < norm(begin[(i + 1) % 12] - a));
+    const cells = names.map((_, i) => {
+      const here = KEYS.filter(k => k in j.pos && k !== "la" && Math.floor(mid[houseOf(j.pos[k])] / 30) === i).map(k => SHORT[lang][KEYS.indexOf(k)]);
+      const no = mid.map((m, n) => Math.floor(m / 30) === i ? n + 1 : "").filter(String);
+      return `<small>${no.join(",")}</small> ${here.join(" ")}`;
+    });
+    $("jOut").innerHTML = grid(cells, "ഭാവം") + "<table><tr><th>ഭാവം</th><th>ആരംഭം</th><th>മധ്യം</th><th>അന്ത്യം</th></tr>" +
+      mid.map((m, i) => `<tr><td>${i + 1}</td><td>${dms(begin[i])}</td><td>${dms(m)}</td><td>${dms(begin[(i + 1) % 12])}</td></tr>`).join("") +
+      "</table><p><small>1ᴿ = മേടം ... 12ᴿ = മീനം</small></p>";
+  } else if (view === "kala") $("jOut").innerHTML = kalaHtml(j);
+  else if (view === "balam") $("jOut").innerHTML = balamHtml(j);
+  else if (view === "phalam") $("jOut").innerHTML = phalamHtml(j);
+  else if (view === "shad") $("jOut").innerHTML = shadHtml(j.pos);
+  else if (view === "gochara") $("jOut").innerHTML = gocharaHtml(j.pos);
+  else if (view === "yoga") $("jOut").innerHTML = yogaHtml(j.pos);
+  else {
+    $("jOut").innerHTML = "";
+    drawThala(j);
+    if (view === "full") fullPages(j);
+  }
+}
+// ---- തലക്കുറി: A4 pages drawn on canvases ----
+const L = s => s.split(",");
+const TREE = L("കാഞ്ഞിരം,നെല്ലി,അത്തി,ഞാവൽ,കരിങ്ങാലി,കരിമരം,മുള,അരയാൽ,നാഗമരം,പേരാൽ,പ്ലാശ്,ഇത്തി,അമ്പഴം,കൂവളം,നീർമരുത്,വയ്യങ്കതവ്,ഇലഞ്ഞി,വെട്ടി,പയിൻ,വഞ്ചി,പ്ലാവ്,എരുക്ക്,വന്നി,കടമ്പ്,തേന്മാവ്,കരിമ്പന,ഇലിപ്പ");
+const BEAST = L("കുതിര,ആന,ആട്,നല്ലപാമ്പ്,പാമ്പ്,ശ്വാവ്,പൂച്ച,ആട്,കരിമ്പൂച്ച,എലി,ചുണ്ടെലി,ഒട്ടകം,പോത്ത്,ആൾപ്പുലി,മഹിഷം,സിംഹം,മാൻ,കേഴ,ശ്വാവ്,വാനരൻ,കാള,വാനരൻ,നല്ലാൾ,കുതിര,നരൻ,പശു,ആന");
+const DEVA = L("അശ്വിനീദേവകൾ,യമൻ,അഗ്നി,ബ്രഹ്മാവ്,ചന്ദ്രൻ,ശിവൻ,അദിതി,ബൃഹസ്പതി,സർപ്പങ്ങൾ,പിതൃക്കൾ,ആര്യമാവ്,ഭഗൻ,സവിതാവ്,ത്വഷ്ടാവ്,വായു,ഇന്ദ്രാഗ്നി,മിത്രൻ,ഇന്ദ്രൻ,നിര്യതി,ജലം,വിശ്വദേവകൾ,വിഷ്ണു,വസുക്കൾ,വരുണൻ,അജൈകപാത്,അഹിർബുധ്ന്യൻ,പൂഷാവ്");
+const SYL = L("ചു ചെ ചൊ ല,ലി ലു ലെ ലൊ,അ ഇ ഉ എ,ഒ വ വി വു,വെ വൊ ക കി,കു ഘ ങ ഛ,കെ കൊ ഹ ഹി,ഹു ഹെ ഹൊ ഡ,ഡി ഡു ഡെ ഡൊ,മ മി മു മെ,മൊ ട ടി ടു,ടെ ടൊ പ പി,പു ഷ ണ ഠ,പെ പൊ ര രി,രു രെ രൊ ത,തി തു തെ തൊ,ന നി നു നെ,നൊ യ യി യു,യെ യൊ ഭ ഭി,ഭു ധ ഫ ഢ,ഭെ ഭൊ ജ ജി,ഖി ഖു ഖെ ഖൊ,ഗ ഗി ഗു ഗെ,ഗൊ സ സി സു,സെ സൊ ദ ദി,ദു ഥ ഝ ഞ,ദെ ദൊ ച ചി");
+const CODE = L("ല,ര,ച,കു,ബു,ഗു,ശു,ശ,രാ,കേ,മാ"); // same order as KEYS
+const DAGDHA = ["6 9","8 11","4 9","1 10","2 5","0 4","3 8","2 5","4 7","4 7","8 11","6 9","1 4","2 5 8 11"];
+const SIGN_LORD = [3,6,4,2,1,4,6,3,5,7,7,5];
+// Rules supplied for the thalakkuri (star numbers here are 1 to 27)
+const PURUSHA = [1,2,8,9,10,12,15,16,18,19,20,21,22,25];
+const NAKSHATRA_MANTRAS = L("ഓം,ഹ്രീം,ശ്രീം,ക്ലീം,ഐം,സൗഃ,ഹം,സം,യം,രം,വം,ലം,ക്ഷം,ഓം,ഹ്രീം,ശ്രീ,ക്ലീം,ഐം,സൗഃ,ഹം,സം,യം,രം,വം,ലം,ക്ഷം,ഓം");
+// [last count of the range, body part, result]
+const ANGA = [[2,"ശിരസ്സിൽ","രാജപദവി"],[5,"മാറിൽ","ധനലാഭം"],[9,"വലതുകൈ","ശത്രുനാശം"],[13,"പാദങ്ങളിൽ","യാത്ര"],
+  [18,"ഉദരത്തിൽ","ദാരിദ്ര്യം"],[22,"ഇടതുകൈ","ദുഃഖം"],[24,"കഴുത്തിൽ","ഭാര്യാപുത്രാദി സുഖം"],[27,"നേത്രങ്ങളിൽ","സൗഭാഗ്യം"]];
+function bhootodayam(yamam, vinazhika) {
+  const names = ["പൃഥ്വി","ജലം","അഗ്നി","വായു","ആകാശം"], rem = vinazhika % 300;
+  const inner = [100, 180, 240, 280, 300].findIndex(end => rem < end);
+  return `${yamam} - ആം യാമം. ${names[Math.floor(vinazhika / 300) % 5]} ഭൂതോദയം. ${names[inner]} അന്തരം.`;
+}
+
+function thalaData(j) {
+  const h = j.h, tz = h.tz || "+05:30", p = j.pos, t = j.t;
+  const off = (tz[0] === "-" ? -1 : 1) * (parseInt(tz.slice(1)) * 60 + Number(tz.split(":")[1] || 0)) * 60000;
+  const date = h.birth.slice(0, 10), [Y, M, D] = date.split("-").map(Number);
+  const noon = Date.parse(date + "T12:00:00Z") - off;
+  const rise = sunEvent(noon, -1), set = sunEvent(noon, 1), next = sunEvent(rise + 86400000, -1) > rise + 3600000 ? sunEvent(noon + 86400000, -1) : rise + 86400000;
+  const from = sunUp(t) ? sunEvent(t, -1) : sunEvent(sunEvent(t, -1) - 60000, -1);
+  const clk = ms => new Date(ms + off).toISOString().slice(11, 16);
+  const hm = ms => { const [a, b] = clk(ms).split(":").map(Number); return `${a % 12 || 12}:${String(b).padStart(2, "0")} ${a < 12 ? "AM" : "PM"}`; };
+  const nz = ms => { const v = Math.floor(ms / 24000); return `${Math.floor(v / 60)} നാഴിക ${v % 60} വിനാഴിക`; };
+  const dur = ms => `${Math.floor(ms / 3600000)} h ${Math.floor(ms / 60000) % 60} m (${nz(ms)})`;
+  const deg = x => `${Math.floor(x)}° ${Math.floor(x * 60) % 60}′ ${Math.floor(x * 3600) % 60}″`;
+  const geo = (x, a, b) => `${Math.floor(Math.abs(x))} ${x < 0 ? b : a} ${Math.floor(Math.abs(x) % 1 * 60)}`;
+  // when the value of f last changed, and when it changes next
+  const edge = (f, dir) => {
+    const v = f(t); let a = t, b = t;
+    for (let i = 0; i < 600 && f(b) === v; i++) { a = b; b += dir * 300000; }
+    while (Math.abs(b - a) > 2000) { const c = (a + b) / 2; if (f(c) === v) a = c; else b = c; }
+    return b;
+  };
+  const since = key => nz(t - edge(x => limbs(x)[key], -1));
+  const lagSpan = size => { const f = x => Math.floor(ascendant(x, j.la, j.lo) / size); return [edge(f, -1), edge(f, 1)]; };
+  const [a1, a2] = lagSpan(30), [b1, b2] = lagSpan(10 / 3);
+  const x = limbs(t), star = Math.floor(p.mo / (360 / 27)), part = p.mo / (360 / 27) % 1, pada = Math.floor(part * 4);
+  const signOn = back => Math.floor(positions(rise - back * 86400000 + 25920000).su / 30);
+  const month = signOn(0);
+  let md = 1;
+  while (md < 33 && signOn(md) === month) md++;
+  const kv = Y - (M >= 8 && month >= 4 && month <= 8 ? 824 : 825);
+  const after = M > 4 || (M === 4 && D >= 10 && p.su < 180); // past Vishu
+  const sy = after ? Y : Y - 1;
+  const lord = i => FULL.ml[D_LORD[i % 9]];
+  const week = ms => { const n = new Date(ms + off).getUTCDay(); return `${P.ml.day[n]} (${["ര","ച","കു","ബു","ഗു","ശു","ശ"][n]})`; };
+  const yogi = norm(p.su + p.mo + 93 + 1 / 3), avayogi = norm(yogi + 186 + 2 / 3);
+  const point = q => `${lord(Math.floor(q / (360 / 27)))}, ${P.ml.nak[Math.floor(q / (360 / 27))]}`;
+  const sphutam = q => `${ML_NAMES[Math.floor(q / 30)]} ${deg(q % 30)}`;
+  const tn = x.tithi % 15;
+  const tLord = x.tithi === 29 ? 8 : x.tithi === 14 ? 7 : tn % 8 + 1;
+  const dag = tn === 14 ? "ഇല്ല" : DAGDHA[tn].split(" ").map(n => ML_NAMES[n]).join(", ");
+  const group = star < 5 ? 0 : star < 11 ? 1 : star < 16 ? 2 : star < 21 ? 3 : 4;
+  const left = (1 - part) * D_YEARS[star % 9];
+  const ymd = y => `${Math.floor(y)} വർഷം ${Math.floor(y * 12) % 12} മാസം ${Math.floor(y * 12 % 1 * 30)} ദിവസം`;
+  const age = Math.max(0, (Date.now() - t) / YEAR);
+  const kali = Math.floor(Date.UTC(Y, M - 1, D - (t < rise ? 1 : 0)) / 86400000 + 2440587.5 - 588465.5);
+  const none = "—";
+  const up = sunUp(t), begin = sunEvent(t, -1), finish = sunEvent(t, 1);
+  const yamam = Math.min(3, Math.floor((t - begin) / ((finish - begin) / 4))) + (up ? 1 : 5);
+  const anga = ANGA.find(a => (star - Math.floor(p.su / (360 / 27)) + 27) % 27 + 1 <= a[0]);
+  const house = (Math.floor(p.la / 30) - Math.floor(p.mo / 30) + 12) % 12 + 1;
+  const balance = `${lord(star)} ദശ: ${ymd(left)}`;
+  const rows = [
+    ["പേര്", h.name], ["ലിംഗം", (h.gender || none).split(" / ")[0]],
+    ["തീയതി", `${D} - ${new Date(Date.UTC(Y, M - 1, D)).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })} - ${Y}`],
+    ["സമയം", hm(t)], ["സ്ഥലം", h.placeName ? `${h.placeName}, ${h.place[2]}` : `${h.place[2]}, ${h.place[1]}, ${h.place[0]}`],
+    ["സമയമേഖല", `${tz.slice(1).replace(/^0/, "")} ${tz[0] === "-" ? "W" : "E"}`],
+    ["രേഖാംശം", geo(j.lo, "E", "W")], ["അക്ഷാംശം", geo(j.la, "N", "S")],
+    ["മലയാളതീയതി", `${kv} ${ML_NAMES[month]} ${md}`], ["ഉദയാദി", nz(t - from)],
+    ["ഉ.പ. രാശിമാനം", nz(b2 - b1)], ["രാശിമാനം (ര)", sphutam(p.su)],
+    ["ലഗ്നഗതം", `${deg(p.la % 30)} (${nz(t - a1)})`], ["രാശിമാനം (ല)", nz(a2 - a1)],
+    ["ശകവർഷം", Y - (M > 3 || (M === 3 && D >= 22) ? 78 : 79)],
+    ["സംവത്സരനാമം", SAMVATSARA[((sy - 1987) % 60 + 60) % 60]],
+    ["ആഴ്ച (ഭാരതീയം)", week(from)], ["ആഴ്ച (പാശ്ചാത്യം)", week(t)],
+    ["ജന്മനക്ഷത്രം", `${P.ml.nak[star]}, പാദം ${pada + 1} (${lord(star)})`], ["കൂറ്", ML_NAMES[Math.floor(p.mo / 30)]],
+    ["കുന്ദനക്ഷത്രം", P.ml.nak[Math.floor(norm(p.la * 81) / (360 / 27))]],
+    ["തിഥി", `${tithiText(x.tithi)} (${FULL.ml[tLord]})`], ["നിത്യയോഗം", P.ml.yoga[x.yoga]], ["കരണം", P.ml.karana[x.karana]],
+    ["ദഗ്ദ്ധരാശി", dag], ["ഞാറ്റുവേല", P.ml.nak[Math.floor(p.su / (360 / 27))]], ["വേലി", [1, 2, 3, 7, 8, 9].includes(house) ? "വേലിയേറ്റം" : "വേലിയിറക്കം"],
+    ["ലഗ്നം", ML_NAMES[Math.floor(p.la / 30)]], ["ലഗ്നദ്രേക്കാണം", Math.floor(p.la % 30 / 10) + 1],
+    ["സൂര്യോദയം", hm(rise)], ["സൂര്യാസ്തമയം", hm(set)], ["ദിനമാനം", dur(set - rise)], ["രാത്രിമാനം", dur(next - set)],
+    ["ഗുളികോദയം", hm(gulikaTime(t))], ["അയനാംശം", deg(AYA + 0.013969 * (t / 86400000 - 10957.5) / 365.25)],
+    ["അയനാംശരീതി", $("aya").selectedOptions ? $("aya").selectedOptions[0].textContent : "Lahiri"],
+    ["ഗതകലിദിനം", kali], ["തദ്ദിനകലിദിനം", kali + 1], ["കലിവർഷം", sy + 3101],
+    ["തിഥിഗതം", since("tithi")], ["നിത്യയോഗഗതം", since("yoga")], ["കരണഗതം", since("half")], ["നക്ഷത്രഗതം", since("nak")],
+    ["ദേവത", DEVA[star]], ["അധിപൻ", lord(star)],
+    ["യോനി", PURUSHA.includes(star + 1) ? "പുരുഷൻ" : "സ്ത്രീ"],
+    ["ഗണം", has("0,4,6,7,12,14,16,21,26", star) ? "ദേവം" : has("1,3,5,10,11,19,20,24,25", star) ? "മനുഷ്യം" : "ആസുരം"],
+    ["വൃക്ഷം", TREE[star]], ["പക്ഷി", ["പുള്ള്","ചെമ്പോത്ത്","കാകൻ","കോഴി","മയിൽ"][group]], ["മൃഗം", BEAST[star]],
+    ["ഭൂതം", ["ഭൂമി","ജലം","അഗ്നി","വായു","ആകാശം"][group]], ["അക്ഷരം", SYL[star].split(" ")[pada]], ["മന്ത്രം", NAKSHATRA_MANTRAS[star]],
+    ["ചന്ദ്രക്രിയ", Math.floor(part * 60) + 1], ["ചന്ദ്രാവസ്ഥ", Math.floor(part * 60 % 12) + 1], ["ചന്ദ്രവേള", Math.floor(part * 36) + 1],
+    ["പഞ്ചഭൂതോദയം", bhootodayam(yamam, Math.floor((t - from) / 24000))], ["അംഗാദിത്യൻ", anga[1]], ["അംഗാദിത്യഫലം", anga[2]],
+    ["യോഗി", point(yogi)], ["യോഗിസ്ഫുടം", sphutam(yogi)], ["അവയോഗി", point(avayogi)], ["അവയോഗിസ്ഫുടം", sphutam(avayogi)],
+    ["സഹയോഗി", `${FULL.ml[SIGN_LORD[Math.floor(yogi / 30)]]}, ${ML_NAMES[Math.floor(yogi / 30)]}`],
+    ["ഋതു", ["വസന്തം","ഗ്രീഷ്മം","വർഷം","ശരത്","ഹേമന്തം","ശിശിരം"][Math.floor((Math.floor(p.su / 30) + 1) % 12 / 2)]],
+    ["അയനം", p.su >= 270 || p.su < 90 ? "ഉത്തരായനം" : "ദക്ഷിണായനം"],
+    ["ജന്മശിഷ്ടം", balance], ["വയസ്സ്", ymd(age)]
+  ];
+  return { rows, balance, age: ymd(age) };
+}
+function astro() {
+  try { return JSON.parse(localStorage.getItem("lagnamAstro")) || {}; } catch (e) { return {}; }
+}
+let thalaPages = [];
+function drawThala(j) {
+  const keep = [lat, lon];
+  lat = j.la; lon = j.lo;
+  try {
+    const d = thalaData(j), out = $("jOut");
+    out.innerHTML = ""; thalaPages = [];
+    let g;
+    const text = (s, x, y, size, color, align, max) => { g.font = `${size}px sans-serif`; g.fillStyle = color || "#111"; g.textAlign = align || "left"; g.fillText(s, x, y, max); };
+    const box = (color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    const head = (s, y) => { box("#B8860B", 60, y, 1120, 60); text(s, 620, y + 42, 34, "#fff", "center"); };
+    const page = title => {
+      const c = document.createElement("canvas");
+      c.width = 1240; c.height = 1754; c.style.cssText = "width:100%;margin-bottom:10px";
+      out.appendChild(c); thalaPages.push(c);
+      g = c.getContext("2d");
+      box("#fff", 0, 0, 1240, 1754);
+      text("തത്സമയ ലഗ്നം JISHA", 620, 90, 48, "#2A0813", "center");
+      head(title, 120);
+    };
+    // 34 whole rows to a page, so none is cut
+    d.rows.forEach(([k, v], i) => {
+      if (i % 34 === 0) page("ജ്യോതിഷസമയം");
+      const y = 200 + (i % 34) * 44;
+      if (i % 2 === 0) box("#F3F4F6", 60, y, 1120, 44);
+      text(k, 80, y + 31, 27); text(":", 440, y + 31, 27); text(String(v), 475, y + 31, 27, "#111", "left", 690);
+    });
+    page("ഗ്രഹനില, നവാംശം, ഭാവം");
+    text("ജന്മശിഷ്ടം: " + d.balance, 620, 230, 28, "#111", "center");
+    text("വയസ്സ്: " + d.age, 620, 270, 28, "#111", "center");
+    const { mid, begin } = bhavas(j.t, j.la, j.lo), balam = bhavaBalam(j);
+    const keys = KEYS.filter(k => k in j.pos);
+    const signs = [k => varga(j.pos[k], 1), k => varga(j.pos[k], 9),
+      k => Math.floor(mid[begin.findIndex((a, i) => norm(j.pos[k] - a) < norm(begin[(i + 1) % 12] - a))] / 30)];
+    ["രാശി", "നവാംശം", "ഭാവം", "ഭാവബലം"].forEach((title, n) => {
+      const x0 = 60 + (n % 2) * 580, y0 = 300 + Math.floor(n / 2) * 600, w = 135;
+      if (n % 2) box("#FDF6E3", x0, y0, 540, 540);
+      g.strokeStyle = "#2A0813"; g.lineWidth = 3;
+      // faint flame in the centre
+      g.fillStyle = "rgba(212,175,55,0.25)"; g.beginPath(); g.moveTo(x0 + 270, y0 + 190);
+      g.quadraticCurveTo(x0 + 350, y0 + 330, x0 + 270, y0 + 345); g.quadraticCurveTo(x0 + 190, y0 + 330, x0 + 270, y0 + 190); g.fill();
+      PLACES.forEach(([row, col], i) => {
+        const x = x0 + (col - 1) * w, y = y0 + (row - 1) * w;
+        g.strokeRect(x, y, w, w);
+        if (n === 3) text(balam[(i - Math.floor(j.pos.la / 30) + 12) % 12].toFixed(2), x + 67, y + 80, 34, "#111", "center");
+        else keys.filter(k => signs[n](k) === i).forEach((k, m) =>
+          text(CODE[KEYS.indexOf(k)], x + 28 + (m % 3) * 42, y + 40 + Math.floor(m / 3) * 36, 28, "#111", "center"));
+      });
+      text(title, x0 + 270, y0 + 285, 36, "#2A0813", "center");
+      if (n === 2) text("House System: Sripathi (Porphyry)", x0 + 270, y0 + 575, 24, "#111", "center");
+    });
+    const a = astro();
+    if ($("aShow").checked && (a.name || a.phone || a.email)) {
+      head("ജ്യോത്സ്യൻ", 1560);
+      text([a.name, a.phone, a.email].filter(Boolean).join("  •  "), 620, 1670, 30, "#111", "center", 1100);
+    }
+  } finally { [lat, lon] = keep; }
+}
+// A4 PDF with one JPEG per page
+function thalaPdf() {
+  const n = thalaPages.length, objs = ["<</Type/Catalog/Pages 2 0 R>>",
+    `<</Type/Pages/Kids[${thalaPages.map((c, i) => `${3 + i * 3} 0 R`).join(" ")}]/Count ${n}>>`];
+  thalaPages.forEach((c, i) => {
+    const jpg = atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]), draw = "q 595 0 0 842 0 0 cm /I Do Q", id = 3 + i * 3;
+    objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${id + 1} 0 R>>>>/Contents ${id + 2} 0 R>>`,
+      `<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n${jpg}\nendstream`,
+      `<</Length ${draw.length}>>\nstream\n${draw}\nendstream`);
+  });
+  let pdf = "%PDF-1.4\n";
+  const at = objs.map((o, i) => { const s = pdf.length; pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; return s; });
+  const x = pdf.length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + at.map(s => String(s).padStart(10, "0") + " 00000 n \n").join("") +
+    `trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  return new Blob([Uint8Array.from(pdf, ch => ch.charCodeAt(0))], { type: "application/pdf" });
+}
+function astroEvents() {
+  const a = astro();
+  $("aName").value = a.name || ""; $("aPhone").value = a.phone || ""; $("aEmail").value = a.email || "";
+  $("aName").onchange = $("aPhone").onchange = $("aEmail").onchange = $("aShow").onchange = () => {
+    try { localStorage.setItem("lagnamAstro", JSON.stringify({ name: $("aName").value, phone: $("aPhone").value, email: $("aEmail").value })); } catch (e) {}
+    drawJ();
+  };
+}
+
+function jEvents() {
+  $("jSaved").onchange = $("jView").onchange = $("jVarga").onchange = drawJ;
+  $("jPdf").onclick = () => {
+    const blob = thalaPdf(), file = new File([blob], "thalakkuri.pdf", { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "thalakkuri.pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+}
+
+let page = 0; // the app always opens on the clock
+let picked = null; // null means "now"
+
+// Time in the form the date box uses (phone's local time)
+const boxTime = ms => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+function drawChart(id, title, signs) {
+  $(id).innerHTML = PLACES.map(([row, col], i) =>
+    `<div class="house" style="grid-area:${row}/${col}"><span class="pl">${signs.map((x, k) => x === i ? SHORT[lang][k] : "").join(" ")}</span></div>`
+  ).join("") + `<div class="mid">${title}</div>`;
+}
+
+// ജ്യോതിഷ സമയം: the moment counted from sunrise, plus local mean time
+function drawJsam() {
+  const ml = lang === "ml";
+  const t = page === 6 ? new Date($("birth").value).getTime() : picked === null ? Date.now() : picked;
+  $("jsam").hidden = page === 0 || page === 7 || page === 8 || page === 9 || page === 10 || page >= 13 || Number.isNaN(t);
+  if ($("jsam").hidden) return;
+  const p = period(t), rise = p.up ? p.start : period(p.start - 60000).start;
+  const v = Math.floor((t - rise) / 24000);
+  const lmt = new Date(t + lon * 240000).toISOString().slice(11, 16);
+  $("jsam").innerHTML = `<b>${ml ? "ജ്യോതിഷ സമയം" : "Jyothisha samayam"}</b><br>` +
+    `${ml ? "ഉദയാൽപ്പരം" : "From sunrise"}: <b>${Math.floor(v / 60)} ${ml ? "നാഴിക" : "nazhika"} ${v % 60} ${ml ? "വിനാഴിക" : "vinazhika"}</b><br>` +
+    `${P[lang].day[new Date(rise + lon * 240000).getUTCDay()]} · ${p.up ? (ml ? "പകൽ" : "day") : (ml ? "രാത്രി" : "night")}<br>` +
+    `${ml ? "പ്രാദേശിക സമയം" : "Local mean time"}: ${lmt}`;
+}
+function fillWhenSaved() {
+  const chosen = $("whenSaved").value, saved = readSaved();
+  $("whenSaved").innerHTML = "";
+  $("whenSaved").add(new Option(lang === "ml" ? "സേവ് ചെയ്ത ജാതകം..." : "Saved horoscope...", ""));
+  saved.forEach(h => $("whenSaved").add(new Option(h.name, h.name)));
+  $("whenSaved").value = saved.some(h => h.name === chosen) ? chosen : "";
+}
+
+function drawPages() {
+  $("pageTitle").textContent = PAGES[lang][page];
+  fillWhenSaved();
+  drawJsam();
+  document.querySelectorAll("nav button").forEach(b => {
+    const i = Number(b.dataset.page);
+    b.textContent = PAGES[lang][i];
+    b.classList.toggle("on", i === page);
+    $("page" + i).hidden = i !== page;
+  });
+  $("timebar").hidden = page === 0 || (page >= 6 && page !== 9 && page < 11) || page >= 13;
+  if (page === 0) return;
+  if (page === 13) return drawGhati();
+  if (page === 14) return drawJ();
+  if (page === 7) return drawNotes();
+  if (page === 8) return drawPrediction();
+  if (page === 9) return drawCalendar(picked === null ? Date.now() : picked);
+  if (page === 10) return drawMatch();
+  if (page === 11) return drawShuddhi(picked === null ? Date.now() : picked);
+  if (page === 12) return drawDivasa(picked === null ? Date.now() : picked);
+  if (page === 6) { showSaved(); return drawDasha(); }
+  $("today").textContent = lang === "ml" ? "ഇപ്പോൾ" : "Now";
+  const now = picked === null ? Date.now() : picked;
+  $("when").value = boxTime(now);
+  showChartSaved();
+  $("jsTime").textContent = jyothisha(now);
+  if (page === 5) drawHoraNow();
+  if (page === 3) { drawClock(); drawNazhika(); }
+  if (page >= 3) return drawPanchangam(now);
+  const names = lang === "ml" ? ML_NAMES : NAMES;
+  const pos = positions(now), next = positions(now + 3600000);
+  pos.la = ascendant(now, lat, lon);
+  pos.gk = ascendant(gulikaTime(now), lat, lon);
+  const lons = KEYS.map(k => pos[k]);
+  const navamsa = lons.map(x => Math.floor(x * 0.3) % 12);
+  if (page === 2) return drawChart("navamsa", PAGES[lang][2], navamsa);
+  drawChart("rasi", PAGES[lang][1], lons.map(x => Math.floor(x / 30)));
+  $("table").innerHTML = "<tr>" + HEAD[lang].map(h => `<th>${h}</th>`).join("") + "</tr>" + KEYS.map((k, i) => {
+    const sign = Math.floor(pos[k] / 30), deg = pos[k] % 30;
+    const retro = i > 2 && i < 8 && ((next[k] - pos[k] + 540) % 360) < 180;
+    const mins = Math.floor(deg % 1 * 60);
+    return `<tr><td>${FULL[lang][i]}${retro ? (lang === "ml" ? " (വ)" : " (R)") : ""}</td><td>${names[sign]}</td>` +
+      `<td>${Math.floor(deg)}° ${mins}′</td><td>${names[(sign + 4 * Math.floor(deg / 10)) % 12]}</td></tr>`;
+  }).join("");
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { page = Number(b.dataset.page); document.querySelector("nav").hidden = true; drawPages(); });
+$("birth").onchange = () => { drawDasha(); drawJsam(); };
+$("save").onclick = () => {
+  const name = $("who").value.trim(), birth = $("birth").value;
+  if (!name || !birth) return say("Enter the name and birth time.", "പേരും ജനന സമയവും നൽകുക.");
+  const items = readSaved().filter(h => h.name !== name);
+  items.push({ name, birth, place: [$("country").value, $("state").value, $("district").value],
+    lat, lon, placeName: $("placeName").value.trim() });
+  if (writeSaved(items)) $("saveMsg").textContent = "✅ സേവ് ചെയ്തു / Saved"; else say("Could not save.", "സേവ് ചെയ്യാനായില്ല.");
+  showSaved();
+  $("savedList").value = name;
+};
+$("open").onclick = () => {
+  const h = readSaved().find(x => x.name === $("savedList").value);
+  if (!h) return;
+  $("who").value = h.name;
+  $("birth").value = h.birth;
+  setPlace(...h.place);
+  if (h.lat) { lat = Number(h.lat); lon = Number(h.lon); }
+  $("placeName").value = h.placeName || "";
+  picked = new Date(h.birth).getTime();   // രാശി and നവാംശം now show the birth chart
+  drawDasha();
+  say("Opened. See the Rasi and Navamsa pages.", "തുറന്നു. രാശി, നവാംശം പേജുകൾ നോക്കുക.");
+};
+let deleteAsked = "";
+$("del").onclick = () => {
+  const name = $("savedList").value;
+  if (!name) return;
+  if (deleteAsked !== name) { deleteAsked = name; return say("Tap Delete again to remove " + name, name + " ഡിലീറ്റ് ചെയ്യാൻ വീണ്ടും അമർത്തുക"); }
+  deleteAsked = "";
+  writeSaved(readSaved().filter(h => h.name !== name));
+  showSaved();
+  say("Deleted.", "ഡിലീറ്റ് ചെയ്തു.");
+};
+$("aya").onchange = () => {
+  AYA = Number($("aya").value);
+  try { localStorage.setItem("lagnamAya", $("aya").value); } catch (e) {}
+  last = null;   // no false beep when the setting changes
+  update();
+  drawPages();
+};
+try {
+  const a = localStorage.getItem("lagnamAya");
+  if (a) { $("aya").value = a; AYA = Number(a); }
+} catch (e) {}
+$("note").oninput = () => { notes[noteNo] = $("note").value; noteAsked = false; saveNotes(); };
+// Shrink the photo so it fits in the phone's app storage
+$("photoIn").onchange = () => {
+  const file = $("photoIn").files[0], at = noteNo;
+  if (!file) return;
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 800 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    photos[at] = c.toDataURL("image/jpeg", 0.7);
+    URL.revokeObjectURL(url);
+    showPhoto();
+    savePhotos();
+  };
+  img.src = url;
+};
+$("noPhoto").onclick = () => { photos[noteNo] = ""; showPhoto(); savePhotos(); };
+$("addNote").onclick = () => {
+  if (notes.length >= 3) return;
+  notes.push(""); noteNo = notes.length - 1; noteAsked = false; drawNotes(); saveNotes();
+};
+$("delNote").onclick = () => {
+  if (!noteAsked) { noteAsked = true; $("noteMsg").textContent = lang === "ml" ? "ഡിലീറ്റ് ചെയ്യാൻ വീണ്ടും അമർത്തുക" : "Tap Delete again to confirm"; return; }
+  notes.splice(noteNo, 1);
+  photos.splice(noteNo, 1);
+  if (!notes.length) notes = [""];
+  noteNo = 0; noteAsked = false; drawNotes(); saveNotes(); savePhotos();
+};
+$("myRasi").onchange = () => drawPrediction();
+$("girl").onchange = $("boy").onchange = () => drawMatch();
+["girl", "boy"].forEach(id => $(id + "Saved").onchange = () => {
+  const h = readSaved().find(x => x.name === $(id + "Saved").value);
+  if (h) $(id).value = h.birth;
+  drawMatch();
+});
+$("chartSaved").onchange = () => {
+  const h = readSaved().find(x => x.name === $("chartSaved").value);
+  if (!h) return;
+  setPlace(...h.place);
+  if (h.lat) { lat = Number(h.lat); lon = Number(h.lon); }
+  $("placeName").value = h.placeName || "";
+  picked = new Date(h.birth).getTime();
+  drawPages();
+};
+$("savedList").onchange = () => $("open").onclick();
+$("whenSaved").onchange = () => {
+  const h = readSaved().find(x => x.name === $("whenSaved").value);
+  if (!h) return;
+  setPlace(...h.place);
+  if (h.lat) { lat = Number(h.lat); lon = Number(h.lon); }
+  $("placeName").value = h.placeName || "";
+  picked = new Date(h.birth).getTime();
+  drawPages();
+};
+// choosing a name on the Dasha page loads it at once
+$("savedList").onchange = () => { $("open").onclick(); drawJsam(); };
+gEvents();
+jEvents();
+astroEvents();
+document.addEventListener("click", e => {
+  const n = document.querySelector("nav");
+  if (!n.hidden && !n.contains(e.target) && e.target !== $("menu")) {
+    n.hidden = true;
+    e.stopPropagation(); // this tap only closes the menu
+    e.preventDefault();
+  }
+}, true);
+// Arrows move through the pages in menu order
+function turnPage(step) {
+  const order = [...document.querySelectorAll("nav button")].map(b => Number(b.dataset.page));
+  page = order[(order.indexOf(page) + step + order.length) % order.length];
+  document.querySelector("nav").hidden = true;
+  drawPages();
+  scrollTo(0, 0);
+}
+$("pagePrev").onclick = () => turnPage(-1);
+$("pageNext").onclick = () => turnPage(1);
+$("menu").onclick = () => { const n = document.querySelector("nav"); n.hidden = !n.hidden; };
+// Move one calendar day, keeping the same clock time
+function step(days) {
+  const d = new Date(picked === null ? Date.now() : picked);
+  d.setDate(d.getDate() + days);
+  picked = d.getTime();
+  drawPages();
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("today").onclick = () => { $("whenSaved").value = ""; picked = null; drawPages(); };
+$("when").onchange = () => {
+  const t = new Date($("when").value).getTime();
+  picked = Number.isNaN(t) ? null : t;
+  drawPages();
+};
+setInterval(() => { if (page && page < 6 && picked === null && document.activeElement !== $("when")) drawPages(); }, 30000);
+
+let audio, last = null;
+
+function beep(times) {
+  if (!audio) return;
+  audio.resume();
+  for (let i = 0; i < times; i++) {
+    const osc = audio.createOscillator();
+    const t = audio.currentTime + i * 0.5;
+    osc.frequency.value = 880;
+    osc.connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + 0.3);
+  }
+}
+
+function update() {
+  const now = Date.now();
+  const sign = lagnam(now, lat, lon);
+  const s = Math.ceil((nextChange(now, lat, lon) - now) / 1000);
+  const pad = n => String(n).padStart(2, "0");
+  houses.forEach((box, i) => {
+    box.classList.toggle("now", i === sign);
+    box.lastChild.textContent = (lang === "ml" ? ML_NAMES : NAMES)[i];
+  });
+  $("name").textContent = (lang === "ml" ? ML_NAMES : NAMES)[sign];
+  $("left").textContent = Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+  if (last !== null && sign !== last) beep(3);
+  last = sign;
+}
+
+$("btn").onclick = () => {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  beep(1);
+  showLanguage();
+  try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {}
+};
+function showLanguage() {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  ["country", "state", "district"].forEach(k => $(k + "Label").textContent = t[k]);
+  $("refresh").textContent = t.refresh;
+  $("btn").textContent = audio ? t.on : t.start;
+  $("status").textContent = t.note;
+  $("langBtn").textContent = t.other;
+  drawPages();
+  update();
+}
+$("langBtn").onclick = () => { lang = lang === "ml" ? "en" : "ml"; showLanguage(); };
+["country", "state", "district"].forEach(id => $(id).onchange = () => {
+  setPlace($("country").value, $("state").value, $("district").value);
+  update();
+});
+// Recalculate now
+$("refresh").onclick = () => {
+  last = null;
+  update();
+  drawPages();
+  $("status").textContent = TEXT[lang].updated + " " + new Date().toLocaleTimeString();
+};
+
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("lagnamPlace")) || []; } catch (e) {}
+setPlace(...saved);
+showLanguage();
+// Back to the clock when the app is reopened after more than a minute away
+let leftAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) leftAt = Date.now();
+  else if (leftAt && Date.now() - leftAt > 60000) {
+    page = 0;
+    document.querySelector("nav").hidden = true;
+    drawPages();
+    scrollTo(0, 0);
+  }
+});
+setInterval(update, 500);
+</script>
+<script>
+// ---- Background alerts: phone reminders at each lagnam change (Free HTML to APK) ----
+(() => {
+  const btn = $("alertBtn"), msg = $("alertMsg");
+  let done = "";
+  const isOn = () => { try { return localStorage.getItem("lagnamAlerts") === "1"; } catch (e) { return false; } };
+  const COUNT = 48; // about four days ahead
+  const cancel = () => { for (let i = 0; i < COUNT; i++) FreeApp.cancelNotification(5000 + i); };
+  function schedule() {
+    if (!window.FreeApp || !FreeApp.scheduleNotification) return;
+    btn.hidden = false;
+    btn.textContent = isOn() ? "🔔 ബാക്ക്ഗ്രൗണ്ട് അലർട്ട്: ഓൺ / ON" : "🔕 ബാക്ക്ഗ്രൗണ്ട് അലർട്ട്: ഓഫ് / OFF";
+    if (!isOn()) return;
+    const key = [lat, lon, AYA, Math.floor(Date.now() / 21600000)].join(); // redo on a new place, or every 6 hours
+    if (key === done) return;
+    done = key;
+    cancel();
+    let t = Date.now(), last = 0;
+    for (let i = 0; i < COUNT; i++) {
+      const at = nextChange(t + 1000, lat, lon), sign = lagnam(at + 1000, lat, lon);
+      FreeApp.scheduleNotification("ലഗ്നം മാറി / Lagnam changed", ML_NAMES[sign] + " / " + NAMES[sign], at - Date.now(), { id: 5000 + i, exact: true });
+      t = last = at;
+    }
+    msg.textContent = "അലർട്ട് സെറ്റ് ചെയ്തു / Alerts set until " + new Date(last).toLocaleDateString("en-GB");
+  }
+  btn.onclick = async () => {
+    const turnOn = !isOn();
+    if (turnOn && FreeApp.requestPermission && !(await FreeApp.requestPermission("notifications"))) {
+      msg.textContent = "Notification അനുമതി നൽകുക / Allow notifications";
+      return;
+    }
+    try { localStorage.setItem("lagnamAlerts", turnOn ? "1" : "0"); } catch (e) {}
+    done = "";
+    $("batteryAsk").hidden = !turnOn;
+    if (!turnOn) { cancel(); msg.textContent = ""; }
+    schedule();
+  };
+  $("batteryOpen").onclick = () => { if (window.FreeApp && FreeApp.openSettings) FreeApp.openSettings(); $("batteryAsk").hidden = true; };
+  $("batteryLater").onclick = () => { $("batteryAsk").hidden = true; };
+  // "Start sound" also turns on the alerts, which ring when the app is closed
+  $("btn").addEventListener("click", () => { if (window.FreeApp && FreeApp.scheduleNotification && !isOn()) btn.onclick(); });
+  window.addEventListener("freeappready", schedule);
+  schedule();
+  setInterval(schedule, 5000);
+})();
+</script>
+<script>
+// ---- Use my location: kept until a district is picked again ----
+(() => {
+  const msg = $("gpsMsg"), KEY = "lagnamGps", NAME = "lagnamPlaceName";
+  $("placeName").oninput = () => {
+    try { localStorage.setItem(NAME, JSON.stringify({ name: $("placeName").value.trim(), la: lat, lo: lon })); } catch (e) {}
+  };
+  // extra Kerala towns, so a place far from the district centre still gets the right district
+  const TOWNS = {
+    Thiruvananthapuram: [[8.70,76.81],[8.40,77.00],[8.73,76.72]],
+    Kollam: [[9.00,76.78],[9.06,76.54],[8.96,77.04]],
+    Pathanamthitta: [[9.38,76.57],[9.15,76.73],[9.39,76.78]],
+    Alappuzha: [[9.69,76.34],[9.31,76.62],[9.17,76.50]],
+    Kottayam: [[9.71,76.68],[9.75,76.40],[9.45,76.54],[9.56,76.79]],
+    Idukki: [[10.09,77.06],[9.90,76.71],[9.60,77.16],[9.75,77.12]],
+    Ernakulam: [[10.11,76.35],[10.19,76.39],[10.06,76.63],[9.98,76.58], [10.196,76.386], [10.108,76.357], [10.115,76.478], [10.144,76.227], [10.16,76.39], [10.229,76.381], [10.185,76.25], [10.052,76.33], [9.98,76.279], [9.894,76.713]],
+    Thrissur: [[10.31,76.33],[10.59,76.04],[10.65,76.07],[10.70,76.33], [10.234,76.327], [10.343,76.211], [10.228,76.196], [10.595,76.04], [10.241,76.264], [10.264,76.349], [10.302,76.212], [10.423,76.27], [10.522,76.214]],
+    Palakkad: [[10.77,76.38],[10.99,76.46],[10.81,76.18],[10.59,76.54]],
+    Malappuram: [[10.91,75.92],[10.98,76.22],[11.28,76.23],[11.12,75.90],[10.77,75.93]],
+    Kozhikode: [[11.60,75.59],[11.44,75.70],[11.49,75.99]],
+    Wayanad: [[11.80,76.00],[11.66,76.26]],
+    Kannur: [[11.75,75.49],[11.98,75.67],[12.10,75.20],[12.04,75.36]],
+    Kasaragod: [[12.31,75.09],[12.70,74.89]],
+  };
+  // nearest listed place to the given point (works without internet)
+  function nearest(la, lo) {
+    let best = null, min = Infinity;
+    const check = (place, a, o) => {
+      let dl = Math.abs(o - lo); if (dl > 180) dl = 360 - dl;
+      const d = (a - la) ** 2 + (dl * Math.cos(la * RAD)) ** 2;
+      if (d < min) { min = d; best = place; }
+    };
+    for (const c in PLACES_LIST) for (const st in PLACES_LIST[c])
+      for (const di in PLACES_LIST[c][st]) check([c, st, di], ...PLACES_LIST[c][st][di]);
+    for (const di in TOWNS) for (const t of TOWNS[di]) check(["India", "Kerala", di], ...t);
+    return best;
+  }
+  function use(la, lo) {
+    setPlace(...nearest(la, lo)); // fill the three lists
+    let n = null; try { n = JSON.parse(localStorage.getItem(NAME)); } catch (e) {}
+    // a typed name stays only while the phone is at about the same spot
+    $("placeName").value = n && Math.abs(n.la - la) < 0.02 && Math.abs(n.lo - lo) < 0.02 ? n.name : "";
+    lat = la; lon = lo; last = null; // keep the exact GPS point for the lagnam
+    msg.textContent = "✅ " + [$("district").value, $("state").value, $("country").value].join(", ") + " (GPS: " + la.toFixed(2) + ", " + lo.toFixed(2) + ")";
+    update();
+    drawPages();
+  }
+  function position() {
+    if (window.FreeApp && FreeApp.location) return FreeApp.location().then(p => [p.lat, p.lng]);
+    return new Promise((ok, fail) => navigator.geolocation.getCurrentPosition(
+      p => ok([p.coords.latitude, p.coords.longitude]), fail, { timeout: 30000 }));
+  }
+  $("gpsBtn").onclick = async () => {
+    msg.textContent = "...";
+    try {
+      const [la, lo] = await position();
+      use(Number(la), Number(lo));
+      try { localStorage.setItem(KEY, JSON.stringify([lat, lon])); } catch (e) {}
+    } catch (e) {
+      msg.textContent = "സ്ഥലം ലഭ്യമല്ല. Location അനുമതി നൽകി GPS ഓൺ ചെയ്യുക / Allow location and turn GPS on.";
+    }
+  };
+  ["country", "state", "district"].forEach(id => $(id).addEventListener("change", () => {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    msg.textContent = ""; $("placeName").value = "";
+  }));
+  try {
+    const g = JSON.parse(localStorage.getItem(KEY));
+    if (g) use(g[0], g[1]);
+    else {
+      const n = JSON.parse(localStorage.getItem(NAME));
+      if (n && Math.abs(n.la - lat) < 0.02 && Math.abs(n.lo - lon) < 0.02) $("placeName").value = n.name;
+    }
+  } catch (e) {}
+})();
+</script>
+<script>
+// ---- First run: ask for notification and location, then point to the battery setting ----
+(() => {
+  const KEY = "lagnamAsked";
+  let started = false;
+  async function ask() {
+    if (started || !window.FreeApp || !FreeApp.requestPermission) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+    if (document.getElementById("lock")) return; // wait until the app is activated
+    started = true;
+    for (const name of ["notifications", "location"]) {
+      try { await FreeApp.requestPermission(name); } catch (e) {}
+    }
+    const box = document.createElement("div");
+    box.id = "firstAsk";
+    box.style.cssText = "position:fixed;inset:0;z-index:50;background:#0D1117;color:#f2e8cf;padding:80px 24px;overflow:auto;text-align:center";
+    box.innerHTML = `<h3>ബാറ്ററി / Battery</h3>
+      <p>അലർട്ട് മുടങ്ങാതിരിക്കാൻ <b>Battery → Unrestricted</b> തിരഞ്ഞെടുക്കുക.</p>
+      <p>So alerts are not stopped, choose <b>Battery → Unrestricted</b>.</p>
+      <p><button id="firstOpen">സെറ്റിംഗ്സ് തുറക്കുക / Open settings</button></p>
+      <p><button id="firstDone">തുടരുക / Continue</button></p>`;
+    document.body.appendChild(box);
+    $("firstOpen").onclick = () => { if (FreeApp.openSettings) FreeApp.openSettings(); };
+    $("firstDone").onclick = () => {
+      try { localStorage.setItem(KEY, "1"); } catch (e) {}
+      box.remove();
+    };
+  }
+  window.addEventListener("freeappready", ask);
+  setInterval(ask, 1000);
+  ask();
+})();
+</script>
+<div id="about" hidden style="position:fixed;inset:0;z-index:40;background:#0D1117;color:#f2e8cf;padding:40px 24px;overflow:auto;text-align:center">
+  <h2>തത്സമയ ലഗ്നം <span style="color:#D4AF37">JISHA</span></h2>
+  <p>Thalsamaya Lagnam JISHA</p>
+  <p>കേരള ജ്യോതിഷ ആപ്പ് · Kerala astrology app<br>ലഗ്നം, പഞ്ചാംഗം, ജാതകം, പൊരുത്തം</p>
+  <p>ബന്ധപ്പെടുക / Contact<br><b style="font-size:1.6rem;color:#D4AF37;user-select:all">+91 9847661275</b></p>
+  <p><button id="aboutCall">📞 വിളിക്കുക / Call</button></p>
+  <p><button id="aboutWa">💬 WhatsApp</button></p>
+  <p><button id="aboutShare">📤 ഷെയർ / Share</button></p>
+  <p id="aboutMsg"></p>
+  <p><small>ഫലങ്ങൾ പൊതുവായ സൂചനകളാണ്.<br>Readings are general guidance only.</small></p>
+  <p><button id="aboutClose">അടയ്ക്കുക / Close</button></p>
+</div>
+<script>
+// ---- About box ----
+(() => {
+  const open = url => window.FreeApp && FreeApp.open ? FreeApp.open(url) : (location.href = url);
+  $("aboutItem").onclick = () => { document.querySelector("nav").hidden = true; $("aboutMsg").textContent = ""; $("about").hidden = false; };
+  $("aboutClose").onclick = () => { $("about").hidden = true; };
+  $("aboutCall").onclick = () => open("tel:+919847661275");
+  $("aboutWa").onclick = () => open("https://wa.me/919847661275");
+  $("aboutShare").onclick = () => {
+    const text = "തത്സമയ ലഗ്നം JISHA - Kerala astrology app. വിവരങ്ങൾക്ക് / Contact: +91 9847661275";
+    const copy = () => navigator.clipboard.writeText(text).then(() => { $("aboutMsg").textContent = "പകർത്തി / Copied"; })
+      .catch(() => { $("aboutMsg").textContent = "Could not share"; });
+    if (window.FreeApp && FreeApp.share) FreeApp.share(text, "തത്സമയ ലഗ്നം JISHA");
+    else if (navigator.share) navigator.share({ text }).catch(() => {});
+    else copy();
+  };
+})();
+</script>
+</body>
+</html>
